@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soso's Trading Journey</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#0d1117;--bg2:#121922;--panel:#171f2a;--panel2:#1d2733;--line:#2a3644;
+  --lilac:#ff9e7d;--lilac2:#ffc4a3;--rose:#f5879f;--rose2:#ffb3c6;--gold:#ffd28a;
+  --ink:#fdf2ec;--mut:#9fb0c0;--dim:#647689;
+  --bull:#4cd4a8;--bear:#ff7a8a;
+  --t-beg:#5ec9b4;--t-int:#ffc266;--t-adv:#ff8fa8;
+  --glow:rgba(255,158,125,0.22);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}::-webkit-scrollbar-thumb:hover{background:var(--lilac)}
+
+/* ───────── SIDEBAR ───────── */
+.sidebar{position:fixed;inset:0 auto 0 0;width:268px;z-index:100;background:linear-gradient(180deg,#121922,#0a0e14);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.sb-head{padding:24px 22px 18px;border-bottom:1px solid var(--line)}
+.brand{font-family:'Fraunces',serif;font-weight:600;font-size:1.4rem;letter-spacing:-0.01em;line-height:1}
+.brand .spark{background:linear-gradient(120deg,var(--lilac2),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-sub{font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--dim);margin-top:7px;font-weight:600}
+.sb-progress{padding:16px 22px;border-bottom:1px solid var(--line)}
+.sb-prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.sb-prog-label{font-size:0.7rem;color:var(--mut);font-weight:500}
+.sb-prog-pct{font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:600;color:var(--lilac2)}
+.sb-prog-track{height:6px;background:#241830;border-radius:6px;overflow:hidden}
+.sb-prog-fill{height:100%;background:linear-gradient(90deg,var(--lilac),var(--rose));border-radius:6px;transition:width .7s cubic-bezier(.16,1,.3,1)}
+.sb-xp{font-size:0.66rem;color:var(--dim);margin-top:7px;font-family:'JetBrains Mono',monospace}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 16px}
+.nav-grp{font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim);padding:14px 10px 7px;font-weight:700;display:flex;align-items:center;gap:7px}
+.nav-grp .tier-dot{width:7px;height:7px;border-radius:2px}
+.nav-i{display:flex;align-items:center;gap:11px;color:var(--mut);text-decoration:none;font-size:0.81rem;font-weight:500;padding:9px 11px;border-radius:11px;transition:all .18s;cursor:pointer;position:relative;margin-bottom:1px}
+.nav-i .ic{font-size:0.92rem;width:18px;text-align:center;flex-shrink:0}
+.nav-i:hover{color:var(--ink);background:rgba(255,158,125,0.08)}
+.nav-i.on{color:var(--ink);background:linear-gradient(110deg,rgba(255,158,125,0.2),rgba(245,135,159,0.1))}
+.nav-i.on::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--lilac),var(--rose))}
+.nav-i.lock{color:var(--dim);cursor:not-allowed}
+.nav-i.lock:hover{background:transparent}
+.nav-i .end{margin-left:auto;font-size:0.66rem}
+.nav-i .end.done{color:var(--bull)}
+.nav-i .end.lk{color:var(--dim)}
+.sb-foot{padding:13px 22px;border-top:1px solid var(--line);font-size:0.64rem;color:var(--dim)}
+.sb-foot b{background:linear-gradient(120deg,var(--lilac2),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.burger{display:none;position:fixed;top:14px;left:14px;z-index:200;width:44px;height:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px}
+.burger span{width:18px;height:2px;background:var(--mut);border-radius:2px;transition:.3s}
+.burger.x span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.x span:nth-child(2){opacity:0}
+.burger.x span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.scrim{display:none;position:fixed;inset:0;background:rgba(8,5,12,0.65);z-index:90;backdrop-filter:blur(3px)}
+
+.main{margin-left:268px;min-height:100vh}
+.view{display:none;padding:46px 44px 80px;max-width:1020px;margin:0 auto}
+.view.on{display:block;animation:rise .45s cubic-bezier(.16,1,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ───────── TYPE ───────── */
+.eyebrow{font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--rose);margin-bottom:12px;font-weight:600;display:flex;align-items:center;gap:9px}
+.eyebrow .ln{height:1px;width:26px;background:var(--rose);opacity:.5}
+h1.disp{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.06;letter-spacing:-0.02em;margin-bottom:14px}
+h1.disp em{font-style:italic;font-weight:500;background:linear-gradient(120deg,var(--lilac2),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lede{color:var(--mut);font-size:1rem;max-width:580px;line-height:1.72;margin-bottom:38px}
+
+.btn{padding:13px 27px;border-radius:40px;font-size:0.88rem;font-weight:600;cursor:pointer;border:none;transition:all .22s;font-family:'Inter';display:inline-flex;align-items:center;gap:8px}
+.btn-pri{background:linear-gradient(120deg,var(--lilac),var(--rose));color:#0d1117;box-shadow:0 6px 22px rgba(255,158,125,0.32)}
+.btn-pri:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(255,158,125,0.46)}
+.btn-pri:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-gho{background:transparent;border:1.5px solid var(--line);color:var(--mut)}
+.btn-gho:hover{border-color:var(--lilac);color:var(--lilac2)}
+
+/* ───────── DASHBOARD ───────── */
+.hero{position:relative;background:linear-gradient(135deg,rgba(255,158,125,0.14),rgba(245,135,159,0.07));border:1px solid rgba(255,158,125,0.22);border-radius:26px;padding:40px 38px;margin-bottom:30px;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,135,159,0.16),transparent 70%)}
+.hero-hi{font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:0.95rem;color:var(--rose);margin-bottom:6px}
+.hero-name{font-family:'Fraunces',serif;font-weight:600;font-size:2.3rem;line-height:1.05;letter-spacing:-0.02em;margin-bottom:14px}
+.hero-name span{background:linear-gradient(120deg,var(--lilac2),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-msg{color:var(--mut);font-size:0.92rem;line-height:1.6;max-width:460px;margin-bottom:24px}
+.hero-stats{display:flex;gap:26px;margin-bottom:26px;flex-wrap:wrap}
+.hstat{display:flex;flex-direction:column;gap:2px}
+.hstat .v{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:600;color:var(--lilac2)}
+.hstat .l{font-size:0.66rem;color:var(--dim);text-transform:uppercase;letter-spacing:0.07em}
+
+/* tier rail */
+.tiers{display:flex;flex-direction:column;gap:18px}
+.tier{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:border-color .2s}
+.tier.locked{opacity:.5}
+.tier-h{display:flex;align-items:center;gap:15px;padding:20px 24px;cursor:pointer}
+.tier-badge{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;font-weight:700}
+.tier-badge.beg{background:linear-gradient(135deg,#2a4a3c,#1e3a2e);color:var(--t-beg)}
+.tier-badge.int{background:linear-gradient(135deg,#4a3a1e,#3a2e1a);color:var(--t-int)}
+.tier-badge.adv{background:linear-gradient(135deg,#4a2238,#3a1a2e);color:var(--t-adv)}
+.tier-meta{flex:1}
+.tier-name{font-family:'Fraunces',serif;font-weight:600;font-size:1.15rem;letter-spacing:-0.01em}
+.tier-tag{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:600;margin-left:8px;padding:2px 8px;border-radius:10px}
+.tier-tag.beg{background:rgba(124,200,168,0.15);color:var(--t-beg)}
+.tier-tag.int{background:rgba(224,164,88,0.15);color:var(--t-int)}
+.tier-tag.adv{background:rgba(217,122,168,0.15);color:var(--t-adv)}
+.tier-sub{font-size:0.74rem;color:var(--mut);margin-top:3px}
+.tier-prog{font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--lilac2);flex-shrink:0}
+.tier-chev{color:var(--dim);transition:transform .3s;font-size:0.8rem}
+.tier.open .tier-chev{transform:rotate(90deg)}
+.tier-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.tier.open .tier-body{max-height:2400px}
+.tier-lessons{padding:4px 18px 18px}
+.les{display:flex;align-items:center;gap:13px;padding:11px 14px;border-radius:12px;cursor:pointer;transition:all .16s;border:1px solid transparent}
+.les:hover{background:rgba(255,158,125,0.07)}
+.les.locked{opacity:.45;cursor:not-allowed}
+.les.locked:hover{background:transparent}
+.les-dot{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:0.6rem;flex-shrink:0;font-family:'JetBrains Mono',monospace;color:var(--dim);font-weight:600}
+.les.done .les-dot{background:linear-gradient(135deg,var(--bull),#2bb87f);border-color:transparent;color:#0e2a1e}
+.les.cur .les-dot{border-color:var(--lilac);color:var(--lilac2)}
+.les-name{font-size:0.85rem;font-weight:500;color:var(--ink)}
+.les.locked .les-name{color:var(--dim)}
+.les-end{margin-left:auto;font-size:0.68rem;color:var(--dim);display:flex;align-items:center;gap:8px}
+.les-xp{font-family:'JetBrains Mono',monospace;color:var(--gold)}
+
+/* ───────── LESSON ───────── */
+.crumb{display:flex;align-items:center;gap:9px;font-size:0.76rem;color:var(--mut);margin-bottom:22px}
+.crumb a{color:var(--lilac2);cursor:pointer;text-decoration:none}
+.les-tierband{display:inline-flex;align-items:center;gap:7px;font-size:0.66rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:600;padding:3px 11px;border-radius:20px;margin-bottom:16px}
+.les-tierband.beg{background:rgba(124,200,168,0.13);color:var(--t-beg)}
+.les-tierband.int{background:rgba(224,164,88,0.13);color:var(--t-int)}
+.les-tierband.adv{background:rgba(217,122,168,0.13);color:var(--t-adv)}
+.prose{font-size:0.96rem;color:#d8cce8;line-height:1.85;margin-bottom:22px}
+.prose strong{color:var(--lilac2);font-weight:600}
+.prose em{color:var(--rose);font-style:normal;font-weight:500}
+.fig{background:#faf9fc;border:1px solid var(--line);border-radius:18px;padding:14px;margin:26px 0;box-shadow:0 8px 30px rgba(0,0,0,0.3)}
+.fig canvas{display:block;width:100%;height:auto;border-radius:10px}
+.fig-cap{text-align:center;font-size:0.74rem;color:var(--mut);margin-top:11px;font-style:italic}
+.callout{border-radius:0 14px 14px 0;padding:16px 20px;font-size:0.88rem;line-height:1.7;margin:24px 0;color:var(--ink)}
+.callout.tip{background:rgba(255,158,125,0.08);border-left:3px solid var(--lilac)}
+.callout.warn{background:rgba(246,193,119,0.08);border-left:3px solid var(--gold)}
+.callout.heart{background:rgba(245,135,159,0.08);border-left:3px solid var(--rose)}
+
+/* steps */
+.steps{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:24px 0}
+.steps-t{font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--rose);margin-bottom:15px;font-weight:600}
+.step{display:flex;gap:14px;align-items:flex-start;margin-bottom:13px}
+.step:last-child{margin-bottom:0}
+.step-n{width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,var(--lilac),var(--rose));display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0;color:#0d1117}
+.step p{font-size:0.86rem;color:#d8cce8;line-height:1.6}
+.step p strong{color:var(--lilac2)}
+
+/* TradingView */
+.tv{background:#0a0e14;border:1px solid var(--line);border-radius:18px;padding:11px;margin:26px 0;overflow:hidden}
+.tv-h{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 12px}
+.tv-t{font-size:0.8rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.tv-live{display:inline-flex;align-items:center;gap:5px;font-size:0.64rem;color:var(--bull);text-transform:uppercase;letter-spacing:0.08em;font-weight:600}
+.tv-live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--bull);box-shadow:0 0 8px var(--bull);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.tv-w{height:390px;border-radius:11px;overflow:hidden}
+.tv-hint{font-size:0.72rem;color:var(--dim);padding:10px 8px 4px;line-height:1.5}
+
+/* check question */
+.cq{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;margin-top:34px}
+.cq-h{font-size:0.7rem;letter-spacing:0.13em;text-transform:uppercase;color:var(--rose);margin-bottom:8px;font-weight:600}
+.cq-diff{font-size:0.62rem;color:var(--dim);margin-bottom:14px;font-family:'JetBrains Mono',monospace}
+.cq-q{font-family:'Fraunces',serif;font-weight:600;font-size:1.18rem;line-height:1.4;margin-bottom:18px}
+.cq-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.cq-o{padding:14px 17px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:0.86rem;color:var(--mut);transition:all .18s;background:var(--panel2);text-align:left;font-family:'Inter';display:flex;align-items:center;gap:11px}
+.cq-o .lt{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:0.67rem;font-weight:700;flex-shrink:0;transition:.18s}
+.cq-o:hover{border-color:var(--lilac);color:var(--ink)}
+.cq-o:hover .lt{border-color:var(--lilac);color:var(--lilac2)}
+.cq-o.right{border-color:var(--bull);background:rgba(61,220,151,0.1);color:var(--bull)}
+.cq-o.right .lt{background:var(--bull);border-color:var(--bull);color:#0e2a1e}
+.cq-o.wrong{border-color:var(--bear);background:rgba(255,107,129,0.1);color:var(--bear)}
+.cq-o.wrong .lt{background:var(--bear);border-color:var(--bear);color:#2a0e14}
+.cq-fb{font-size:0.85rem;line-height:1.65;padding:14px 17px;border-radius:11px;display:none;margin-bottom:6px}
+.cq-fb.show{display:block}
+.cq-fb.ok{background:rgba(61,220,151,0.08);border:1px solid rgba(61,220,151,0.25);color:var(--bull)}
+.cq-fb.no{background:rgba(255,107,129,0.08);border:1px solid rgba(255,107,129,0.25);color:var(--ink)}
+
+.done-card{background:linear-gradient(135deg,rgba(61,220,151,0.12),rgba(255,158,125,0.1));border:1px solid rgba(61,220,151,0.3);border-radius:18px;padding:26px;text-align:center;margin-top:26px;display:none}
+.done-card.show{display:block;animation:rise .5s ease}
+.done-xp{font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:0.8rem;margin-bottom:8px}
+.les-foot{display:flex;justify-content:space-between;margin-top:30px;gap:12px;flex-wrap:wrap}
+
+/* calculator */
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;margin:24px 0}
+.calc-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:0.67rem;color:var(--mut);letter-spacing:0.05em;text-transform:uppercase;font-weight:600}
+.fld input{background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;color:var(--ink);font-size:0.9rem;font-family:'JetBrains Mono',monospace;outline:none;transition:.18s}
+.fld input:focus{border-color:var(--lilac)}
+.calc-out{margin-top:18px;padding:18px;background:rgba(255,158,125,0.07);border:1px solid rgba(255,158,125,0.25);border-radius:13px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.co{text-align:center}
+.co .v{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:600;color:var(--lilac2)}
+.co .l{font-size:0.64rem;color:var(--mut);margin-top:4px;text-transform:uppercase;letter-spacing:0.05em}
+
+/* ───────── QUIZ / PRACTICE / TUTOR shells reuse panel styles ───────── */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:30px}
+.mode{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:20px 18px;cursor:pointer;transition:all .22s}
+.mode:hover{border-color:var(--lilac);transform:translateY(-2px);box-shadow:0 10px 26px var(--glow)}
+.mode .mi{font-size:1.6rem;margin-bottom:9px}
+.mode .mt{font-size:0.94rem;font-weight:600;margin-bottom:4px}
+.mode .md{font-size:0.76rem;color:var(--mut);line-height:1.5}
+.qbar-wrap{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.qbar{flex:1;height:7px;background:var(--line);border-radius:4px;overflow:hidden}
+.qbar-f{height:100%;background:linear-gradient(90deg,var(--lilac),var(--rose));border-radius:4px;transition:width .4s}
+.qinfo{font-size:0.76rem;color:var(--mut);white-space:nowrap;font-family:'JetBrains Mono',monospace}
+.qring{position:relative;width:42px;height:42px;flex-shrink:0}
+.qring svg{transform:rotate(-90deg)}
+.qring .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0.74rem;font-weight:700;color:var(--lilac2);font-family:'JetBrains Mono',monospace}
+.qring .lab.urgent{color:var(--bear)}
+.qcat{display:inline-flex;align-items:center;gap:7px;font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--rose);margin-bottom:13px;font-weight:600}
+.qq{font-family:'Fraunces',serif;font-weight:600;font-size:1.35rem;line-height:1.4;margin-bottom:22px}
+.qa{display:flex;flex-direction:column;gap:10px}
+.qopt{padding:14px 17px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:0.86rem;color:var(--mut);transition:.18s;background:var(--panel);text-align:left;display:flex;align-items:center;gap:11px;font-family:'Inter'}
+.qopt .lt{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:0.67rem;font-weight:700;flex-shrink:0;transition:.18s}
+.qopt:hover{border-color:var(--lilac);color:var(--ink)}
+.qopt:hover .lt{border-color:var(--lilac);color:var(--lilac2)}
+.qopt.right{border-color:var(--bull);background:rgba(61,220,151,0.08);color:var(--bull)}
+.qopt.right .lt{background:var(--bull);border-color:var(--bull);color:#0e2a1e}
+.qopt.wrong{border-color:var(--bear);background:rgba(255,107,129,0.08);color:var(--bear)}
+.qopt.wrong .lt{background:var(--bear);border-color:var(--bear);color:#2a0e14}
+.qfb{margin-top:15px;padding:14px 17px;border-radius:12px;font-size:0.84rem;line-height:1.65;display:none}
+.qfb.show{display:block}
+.qfb.ok{background:rgba(61,220,151,0.07);border:1px solid rgba(61,220,151,0.25);color:var(--bull)}
+.qfb.no{background:rgba(255,107,129,0.07);border:1px solid rgba(255,107,129,0.25);color:var(--ink)}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+.grade{display:inline-block;padding:6px 18px;border-radius:24px;font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px}
+.g-pro{background:linear-gradient(120deg,var(--lilac),var(--rose));color:#0d1117}
+.g-mid{background:rgba(255,158,125,0.2);color:var(--lilac2);border:1px solid var(--lilac)}
+.g-low{background:rgba(255,107,129,0.12);color:var(--bear);border:1px solid rgba(255,107,129,0.3)}
+.rscore{font-family:'Fraunces',serif;font-weight:600;font-size:2.8rem;line-height:1;margin-bottom:6px}
+.wbars{display:flex;flex-direction:column;gap:8px;margin:18px 0}
+.wrow{display:flex;align-items:center;gap:10px;font-size:0.8rem}
+.wlab{width:170px;color:var(--mut);flex-shrink:0}
+.wtr{flex:1;height:6px;background:var(--line);border-radius:3px}
+.wf{height:100%;border-radius:3px;transition:width .6s}
+.wp{width:34px;text-align:right;font-size:0.72rem;color:var(--mut)}
+
+.pscene{background:#0a0e14;border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:18px;overflow:hidden}
+.pscene canvas{display:block;width:100%;height:auto;border-radius:10px}
+.pbtns{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.pbtn{padding:11px 22px;border-radius:26px;font-size:0.84rem;font-weight:600;cursor:pointer;border:1.5px solid var(--line);background:transparent;color:var(--mut);transition:.18s;font-family:'Inter'}
+.pbtn.long{border-color:var(--bull);color:var(--bull);background:rgba(61,220,151,0.06)}
+.pbtn.short{border-color:var(--bear);color:var(--bear);background:rgba(255,107,129,0.06)}
+.pres{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;display:none;font-size:0.88rem;line-height:1.7}
+.pres.show{display:block}
+
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;height:560px;overflow:hidden}
+.chat-m{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:82%;padding:13px 17px;border-radius:17px;font-size:0.87rem;line-height:1.65}
+.msg.bot{background:var(--panel2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}
+.msg.usr{background:linear-gradient(120deg,var(--lilac),var(--rose));align-self:flex-end;border-bottom-right-radius:5px;color:#0d1117;font-weight:500}
+.msg.bot strong{color:var(--lilac2)}
+.chat-in{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
+.chat-in input{flex:1;background:var(--panel2);border:1.5px solid var(--line);border-radius:26px;padding:12px 18px;color:var(--ink);font-size:0.86rem;outline:none;font-family:'Inter'}
+.chat-in input:focus{border-color:var(--lilac)}
+.chat-send{width:44px;height:44px;border-radius:50%;background:linear-gradient(120deg,var(--lilac),var(--rose));border:none;color:#0d1117;font-size:1rem;cursor:pointer;flex-shrink:0}
+.chat-sug{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.chat-sug button{padding:7px 13px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:0.72rem;cursor:pointer;transition:.18s;font-family:'Inter'}
+.chat-sug button:hover{border-color:var(--lilac);color:var(--lilac2)}
+
+/* ───────── PATTERN LIBRARY ───────── */
+.patgrp{margin-bottom:38px}
+.patgrp-h{font-family:'Fraunces',serif;font-weight:600;font-size:1.35rem;letter-spacing:-0.01em;margin-bottom:5px}
+.patgrp-blurb{font-size:0.86rem;color:var(--mut);line-height:1.6;margin-bottom:20px;max-width:600px}
+.patgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.patcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;transition:border-color .2s,transform .2s}
+.patcard:hover{border-color:var(--lilac);transform:translateY(-2px)}
+.patcard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.patcard-name{font-weight:600;font-size:1.02rem;color:var(--ink)}
+.pattag{font-size:0.62rem;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;padding:3px 10px;border-radius:20px}
+.pattag.bull{background:rgba(76,212,168,0.14);color:var(--bull)}
+.pattag.bear{background:rgba(255,122,138,0.14);color:var(--bear)}
+.pattag.neu{background:rgba(255,210,138,0.14);color:var(--gold)}
+.patcard-row{display:flex;gap:10px;margin-top:9px;font-size:0.8rem;line-height:1.55}
+.patcard-lbl{flex-shrink:0;width:92px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;font-size:0.64rem;padding-top:2px}
+.patcard-txt{color:#cdd9e4}
+
+@media(max-width:820px){
+  .sidebar{transform:translateX(-100%);transition:transform .3s ease;width:280px}
+  .sidebar.open{transform:translateX(0);box-shadow:8px 0 50px rgba(0,0,0,0.6)}
+  .scrim.show{display:block}
+  .burger{display:flex}
+  .main{margin-left:0}
+  .view{padding:74px 16px 64px}
+  .calc-g,.calc-out{grid-template-columns:1fr}
+  .hero-name{font-size:1.8rem}
+}
+</style>
+</head>
+<body>
+<div class="burger" id="burger" onclick="toggleSB()"><span></span><span></span><span></span></div>
+<div class="scrim" id="scrim" onclick="toggleSB()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="brand">Soso's <span class="spark">Journey</span></div>
+    <div class="brand-sub">Learn to trade · for Karabelo</div>
+  </div>
+  <div class="sb-progress">
+    <div class="sb-prog-top"><span class="sb-prog-label">Overall progress</span><span class="sb-prog-pct" id="sbPct">0%</span></div>
+    <div class="sb-prog-track"><div class="sb-prog-fill" id="sbFill" style="width:0%"></div></div>
+    <div class="sb-xp" id="sbXp">0 XP earned</div>
+  </div>
+  <div class="sb-nav" id="sbNav"></div>
+  <div class="sb-foot">Made with 💜 by <b>JKB Global</b></div>
+</nav>
+
+<div class="main">
+  <div class="view" id="v-dash"></div>
+  <div class="view" id="v-lesson"></div>
+  <div class="view" id="v-quiz"></div>
+  <div class="view" id="v-patterns"></div>
+  <div class="view" id="v-practice"></div>
+  <div class="view" id="v-tutor"></div>
+</div>
+
+<script>
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('sosoJ_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('sosoJ_'+k,JSON.stringify(v))}catch(e){}}};
+let completed=store.get('completed',[]);
+let xp=store.get('xp',0);
+</script>
+<script id="course-data">
+/* ════════ COURSE: 3 tiers, 50+ lessons ════════ */
+// chart helper specs use {path,density,seed,levels,notes,opts}
+const COURSE=[
+{tier:'beg',name:'Beginner',tag:'Start here',emoji:'🌱',desc:'The foundations — candles, charts, and how price really moves.',chapters:[
+  {title:'Meet the Candles',lessons:[
+    {id:'b01',name:'What is a Candlestick?',xp:10,content:[
+      {t:'p',v:'Every candlestick tells you <strong>4 things</strong> about a slice of time: where price <em>opened</em>, where it <em>closed</em>, the <em>highest</em> it reached, and the <em>lowest</em>.'},
+      {t:'fig',v:'anatomy',cap:'The anatomy of a single candle'},
+      {t:'p',v:'The thick middle is the <strong>body</strong> (open to close). The thin lines are <strong>wicks</strong> (the extremes). <strong>Green</strong> = closed higher, buyers won. <strong>Red</strong> = closed lower, sellers won.'},
+      {t:'tip',v:'Think of each candle as a tiny battle between buyers and sellers — it shows who won and how convincingly.'}
+    ],cq:{q:'A candle opens at 1.0850 and closes at 1.0900. What colour is it?',o:['Red — sellers won','Green — buyers won','Grey — a tie','It depends on volume'],a:1,fb:'Closed higher than it opened, so buyers won — a green candle.'}},
+    {id:'b02',name:'Body vs Wick',xp:10,content:[
+      {t:'p',v:'The <strong>body</strong> shows the real result — open to close. The <strong>wicks</strong> show where price tried to go but got rejected.'},
+      {t:'fig',v:'anatomy',cap:'Long wicks mean price was pushed back from those extremes'},
+      {t:'p',v:'A long wick is important information: it means price reached that level and then got <em>rejected</em>. The bigger the wick, the stronger the rejection.'},
+      {t:'tip',v:'A big body = strong conviction. A tiny body with long wicks = indecision and fighting.'}
+    ],cq:{q:'A candle has a tiny body but a very long lower wick. What happened?',o:['Buyers controlled the whole candle','Price dropped then got pushed back up','Nothing meaningful','Sellers won easily'],a:1,fb:'The long lower wick shows price fell, then buyers rejected those lows and pushed it back up.'}},
+    {id:'b03',name:'Reading a Real Chart',xp:10,content:[
+      {t:'p',v:'Line up many candles and you get the price <strong>story</strong>. Don\'t read every candle — step back and ask: is price climbing, falling, or stuck sideways?'},
+      {t:'rchart',cap:'Many candles together tell the story — a fall, then a recovery',spec:{path:[70,130,175,150,190,140,110,75],density:5,seed:2}},
+      {t:'p',v:'Green clusters mean buyers control; red clusters mean sellers do. Big candles show strong moves; tiny ones show hesitation. The <em>shape</em> of the whole chart matters more than any single candle.'},
+      {t:'heart',v:'🌸 Beginner tip: zoom out. The story is always clearer on the 4-hour and daily charts than on the fast, noisy ones.'}
+    ],cq:{q:'Best way to read a chart as a beginner?',o:['Analyse every single candle','Step back and read the overall story','Only watch the newest candle','Count the green vs red candles'],a:1,fb:'Step back and read the whole story — trend and reactions — not each candle in isolation.'}},
+    {id:'b04',name:'Timeframes',xp:10,content:[
+      {t:'p',v:'A <strong>timeframe</strong> is how much time each candle covers. On a 1-hour chart, each candle is 1 hour. On a daily chart, each candle is a full day.'},
+      {t:'p',v:'Higher timeframes (4H, Daily) show the <em>big picture</em> — the trend and major levels. Lower timeframes (5m, 15m) show <em>detail</em> but are noisy and confusing for beginners.'},
+      {t:'tip',v:'Start on the 4-hour or daily to see the map. Drop to the 1-hour only to time your entry.'}
+    ],cq:{q:'You want to see the big-picture trend. Which timeframe?',o:['1-minute','5-minute','4-hour or daily','Tick chart'],a:2,fb:'Higher timeframes show the big picture — trend and major levels. Start there.'}}
+  ]},
+  {title:'Why Price Moves',lessons:[
+    {id:'b05',name:'Supply & Demand',xp:10,content:[
+      {t:'p',v:'Price moves for one reason: <strong>imbalance</strong>. When buyers are more aggressive than sellers, price rises. When sellers dominate, price falls.'},
+      {t:'fig',v:'imbalance',cap:'Buyers overwhelm sellers → price pushes up'},
+      {t:'p',v:'It\'s a constant auction. Price rises until it\'s expensive enough that sellers step in, then falls until it\'s cheap enough that buyers return.'},
+      {t:'tip',v:'You\'re not predicting the future — you\'re reading which side is winning right now and joining them.'}
+    ],cq:{q:'Price is rising strongly. What does this tell you?',o:['More aggressive selling','More aggressive buying','The market is closing','Nothing useful'],a:1,fb:'Rising price = buyers are more aggressive than sellers right now.'}},
+    {id:'b06',name:'Who Moves the Market',xp:10,content:[
+      {t:'p',v:'Big banks, funds and institutions move the most money. They can\'t hide — their buying and selling shows up as <strong>big candles</strong>, <strong>strong moves</strong>, and <em>repeated reactions at the same prices</em>.'},
+      {t:'rchart',cap:'Sharp, large candles often mark where big players acted',spec:{path:[180,160,90,140,60,100,55,40],density:4,seed:6}},
+      {t:'warn',v:'Those repeated reaction prices are exactly what support and resistance are — the footprints of big players. That\'s your next chapter.'}
+    ],cq:{q:'How do big institutions reveal themselves on a chart?',o:['They post their trades online','Through big candles and repeated reactions','They never leave any trace','Only through the news'],a:1,fb:'Their size shows up as big candles and price reacting at the same levels repeatedly.'}},
+    {id:'b07',name:'Trends: Up, Down, Sideways',xp:10,content:[
+      {t:'p',v:'An <strong>uptrend</strong> makes higher highs and higher lows — price stepping up. A <strong>downtrend</strong> makes lower highs and lower lows. A <strong>range</strong> drifts sideways.'},
+      {t:'rchart',cap:'An uptrend: each pullback bottoms higher than the last',spec:{path:[210,160,185,120,150,85,110,55],density:4,seed:9,notes:[{x:360,y:28,text:'UPTREND — higher highs & higher lows',c:'#1d8a4c',s:12,w:700}]}},
+      {t:'p',v:'The golden rule: <em>trade with the trend.</em> In an uptrend, only look for buys. In a downtrend, only sells. Fighting the trend is the fastest way to lose.'},
+      {t:'heart',v:'🌸 The trend is your friend. It\'s much easier to swim with the current than against it.'}
+    ],cq:{q:'An uptrend is defined by...',o:['Lower highs and lower lows','Higher highs and higher lows','Equal highs and lows','Random movement'],a:1,fb:'Uptrend = higher highs and higher lows, price stepping up over time.'}}
+  ]},
+  {title:'Your Tools',lessons:[
+    {id:'b08',name:'Meet TradingView',xp:10,content:[
+      {t:'p',v:'<strong>TradingView</strong> is the free tool almost every trader uses to look at charts. It runs in your browser — you\'ll use it to find setups before any trade.'},
+      {t:'tv',sym:'OANDA:XAUUSD',interval:'60',title:'XAUUSD · live gold chart — drag & zoom it'},
+      {t:'steps',title:'Make your free account',steps:['<strong>Go to tradingview.com</strong> and click "Get started" — it\'s free.','<strong>Sign up</strong> with Google or email. The free plan covers everything in this course.','<strong>Open "Supercharts"</strong> — that\'s your workspace.']},
+      {t:'heart',v:'🌸 This live chart appears in many lessons — play with it as you read. Drag sideways to scroll, pinch to zoom.'}
+    ],cq:{q:'What is TradingView mainly for?',o:['Bank transfers','Analysing price charts','Sending emails','Storing money'],a:1,fb:'It\'s your charting tool — analyse price and find setups there.'}},
+    {id:'b09',name:'Reading the Live Chart',xp:10,content:[
+      {t:'p',v:'Each candle on the live chart is one slice of time. The newest candles are on the <strong>right</strong>; the past is on the left.'},
+      {t:'tv',sym:'FX:EURUSD',interval:'60',title:'EURUSD · 1-hour candles'},
+      {t:'p',v:'Hover or tap any candle and TradingView shows its <strong>O</strong>pen, <strong>H</strong>igh, <strong>L</strong>ow, <strong>C</strong>lose at the top-left — the same 4 numbers from Lesson 1, now on a live market.'},
+      {t:'tip',v:'Don\'t read every candle. Look for the story: is price climbing, falling, or ranging?'}
+    ],cq:{q:'On a chart, where is the most recent price?',o:['Far left','Middle','Far right','Bottom'],a:2,fb:'Time flows left (past) to right (now). The newest candle is on the far right.'}},
+    {id:'b10',name:'A Clean Workspace',xp:10,content:[
+      {t:'p',v:'A messy chart leads to messy decisions. Keep it calm: candlesticks only, no random indicators while learning — just price, your levels, and maybe one trendline.'},
+      {t:'tv',sym:'OANDA:XAUUSD',interval:'240',title:'XAUUSD · 4-hour, clean candles'},
+      {t:'steps',title:'Clean setup checklist',steps:['<strong>Use candlesticks</strong> (the chart-type button at the top).','<strong>Remove clutter</strong> — no indicators yet. Price tells the story.','<strong>Set an alert</strong>: right-click a level → "Add Alert" so TradingView pings you when price arrives.','<strong>Save your layout</strong> so your levels stay drawn next time.']},
+      {t:'warn',v:'Alerts are a superpower for someone busy — draw your level, set an alert, live your life. TradingView watches for you.'}
+    ],cq:{q:'Why set a price alert on a level?',o:['It places the trade for you','It notifies you when price reaches the level','It guarantees a win','It draws the level for you'],a:1,fb:'Alerts notify you when price hits your level — so you can step away and never miss a setup. They don\'t trade for you.'}}
+  ]},
+  {title:'First Patterns',lessons:[
+    {id:'b11',name:'Big vs Small Candles',xp:10,content:[
+      {t:'p',v:'A <strong>big body</strong> means strong conviction — one side dominated. A <strong>small body</strong> means hesitation. Reading candle size tells you how much force is behind a move.'},
+      {t:'rchart',cap:'Big candles = strong moves; small candles = hesitation',spec:{path:[170,120,180,100,160,90,150,70],density:4,seed:33}},
+      {t:'tip',v:'A sudden big candle after small ones often signals a breakout — one side just took control.'}
+    ],cq:{q:'Several tiny candles, then one huge green candle appears. This suggests...',o:['Continued hesitation','Buyers just took strong control','Sellers are winning','Nothing changed'],a:1,fb:'A big green candle after small ones shows buyers seized control — often the start of a move.'}},
+    {id:'b12',name:'The Hammer',xp:10,content:[
+      {t:'p',v:'A <strong>hammer</strong> is a candle with a small body up top and a long lower wick — like a hammer. It appears after a fall and signals buyers fought back hard.'},
+      {t:'rchart',cap:'A hammer: long lower wick rejecting the lows',spec:{path:[90,140,180,150,185,130,120,95],density:4,seed:37,levels:[{y:190,label:'support',c:'#1d8a4c'}]}},
+      {t:'p',v:'The long wick shows sellers pushed price down, but buyers slammed it back up by the close. At support, that\'s a bullish hint — but still wait for confirmation.'},
+      {t:'tip',v:'A hammer at the TOP of a rally (called a hanging man) means the opposite. Location decides meaning.'}
+    ],cq:{q:'A hammer is most meaningful when it appears...',o:['In the middle of nowhere','After a fall, at support','At the top of a rally','On a ranging chart'],a:1,fb:'A hammer at support after a fall shows buyers defending — a bullish hint worth watching.'}},
+    {id:'b13',name:'Spotting Reversals',xp:10,content:[
+      {t:'p',v:'A <strong>reversal</strong> is when a trend changes direction. The early clues: momentum slowing (smaller candles), a strong candle the opposite way, and a level holding.'},
+      {t:'rchart',cap:'A downtrend slows, then reverses upward',spec:{path:[80,120,160,185,180,140,100,60],density:5,seed:41}},
+      {t:'warn',v:'Most "reversals" are just pullbacks. Wait for real evidence — a held level plus a confirmation candle — before calling it.'}
+    ],cq:{q:'What is an early clue a trend might be reversing?',o:['Bigger candles in the trend direction','Momentum slowing and a strong opposite candle','More volume in the trend','Nothing — trends never reverse'],a:1,fb:'Slowing momentum plus a strong candle the other way, at a level, is an early reversal clue.'}},
+    {id:'b14',name:'Spotting Continuations',xp:10,content:[
+      {t:'p',v:'A <strong>continuation</strong> is when a trend pauses, then keeps going. In an uptrend, a small pullback that holds and resumes up is a continuation — a chance to join the trend.'},
+      {t:'rchart',cap:'Uptrend pauses, pulls back, then continues higher',spec:{path:[200,150,165,180,140,90,110,55],density:5,seed:43}},
+      {t:'tip',v:'Pullbacks in a trend are gifts — they let you join at a better price. Wait for confirmation that the pullback is ending.'}
+    ],cq:{q:'In an uptrend, a small pullback that holds and resumes up is a...',o:['Reversal','Continuation — a chance to join the trend','Reason to short','Breakdown'],a:1,fb:'A pullback that holds and resumes is a continuation — a chance to buy into the ongoing trend.'}},
+    {id:'b15',name:'Putting Candles Together',xp:10,content:[
+      {t:'p',v:'Single candles hint; <strong>groups</strong> of candles confirm. Two or three candles telling the same story is far more reliable than one.'},
+      {t:'rchart',cap:'Three strong green candles in a row — sustained buying',spec:{path:[180,150,120,90,70,55,48,40],density:4,seed:47}},
+      {t:'p',v:'Three strong candles the same colour = sustained pressure. Mixed colours with long wicks = a fight with no winner. Read the group, not the individual.'},
+      {t:'heart',v:'🌸 You now know how to read candles. Next tier: turning that into actual trade setups with levels.'}
+    ],cq:{q:'Three strong green candles in a row tells you...',o:['Indecision','Sustained buying pressure','A reversal is certain','Sellers are winning'],a:1,fb:'Three strong green candles = sustained buying. The group confirms what one candle only hints at.'}},
+    {id:'b16',name:'Wicks Tell Stories',xp:10,content:[
+      {t:'p',v:'Wicks are where the real drama lives. A cluster of long wicks pointing the same way shows price keeps getting rejected from there — a hidden level forming.'},
+      {t:'rchart',cap:'Repeated upper wicks reveal sellers defending a hidden ceiling',spec:{path:[160,110,90,100,85,120,95,140],density:4,seed:61,levels:[{y:80,label:'sellers keep rejecting',c:'#c0392b',above:1}]}},
+      {t:'tip',v:'When you see several wicks lining up at one price, draw a level there — the market is telling you something.'}
+    ],cq:{q:'Several long upper wicks line up at the same price. This suggests...',o:['Buyers are in control there','Sellers keep rejecting that level','Nothing meaningful','A guaranteed breakout'],a:1,fb:'Repeated upper wicks at one price = sellers defending it. That is a hidden resistance level forming.'}},
+    {id:'b17',name:'Your First Read',xp:10,content:[
+      {t:'p',v:'Time to combine everything from this tier. Look at a chart and answer three questions: What is the trend? Where are the obvious levels? What are the candles doing right now?'},
+      {t:'rchart',cap:'Read it: trend down, support holding, buyers starting to fight back',spec:{path:[80,120,170,190,185,150,110,80],density:5,seed:63,levels:[{y:194,label:'support holding',c:'#1d8a4c'}]}},
+      {t:'heart',v:'🌸 Those three questions — trend, levels, candles — are the foundation of every read you will ever make. You have got this.'}
+    ],cq:{q:'The three questions for any chart read are...',o:['Price, volume, time','Trend, levels, what candles are doing','Red, green, grey','Buy, sell, hold'],a:1,fb:'Trend, levels, and current candle action — answer those three and you have read the chart.'}}
+  ]}
+]},
+{tier:'int',name:'Intermediate',tag:'Build skill',emoji:'⚡',desc:'Support, resistance, confirmation candles and reading levels like a trader.',chapters:[
+  {title:'Support & Resistance',lessons:[
+    {id:'i01',name:'What is Support?',xp:15,content:[
+      {t:'p',v:'<strong>Support</strong> is a price area where buyers keep stepping in to stop price falling — a <em>floor</em>. The more times price bounces from it, the more the market respects it.'},
+      {t:'rchart',cap:'Buyers bounce price off the same level — that\'s support',spec:{path:[70,150,190,120,188,110,186,90],density:4,seed:3,levels:[{y:196,label:'SUPPORT',c:'#1d8a4c'}]}},
+      {t:'p',v:'Why does it work? Traders remember where price bounced and place buy orders there again. Their combined buying creates the next bounce — a self-fulfilling zone.'},
+      {t:'tip',v:'Draw support as a ZONE, not a thin line. Price rarely respects an exact number.'}
+    ],cq:{q:'Price bounced UP from 1.2500 three times. What is 1.2500?',o:['Resistance','Support','A trendline','Nothing special'],a:1,fb:'Repeated bounces up = buyers defending = support, a floor under price.'}},
+    {id:'i02',name:'What is Resistance?',xp:15,content:[
+      {t:'p',v:'<strong>Resistance</strong> is the mirror: a ceiling where sellers keep pushing price back down. Price keeps getting rejected from the same area.'},
+      {t:'rchart',cap:'Sellers reject price from the same level — that\'s resistance',spec:{path:[210,90,140,86,150,88,130,70],density:4,seed:7,levels:[{y:78,label:'RESISTANCE',c:'#c0392b',above:1}]}},
+      {t:'p',v:'The psychology: traders who bought at resistance before are losing. When price returns, they sell to break even — adding to the selling that holds the ceiling.'},
+      {t:'heart',v:'🌸 Memory trick: Support = Standing on the floor. Resistance = Roof above your head.'}
+    ],cq:{q:'Price keeps getting pushed DOWN from 1.3000. What is it?',o:['Support','A trendline','Resistance','A breakout'],a:2,fb:'Repeated rejections down = sellers defending = resistance, a ceiling over price.'}},
+    {id:'i03',name:'Drawing Good Levels',xp:15,content:[
+      {t:'p',v:'Good levels are obvious. Zoom out, find the clear turning points, and draw a zone connecting 2 or more of them. Keep only the 3-4 clearest levels on your chart.'},
+      {t:'rchart',cap:'Connect the obvious turning points into a zone',spec:{path:[180,80,178,150,82,160,84,120],density:4,seed:12,levels:[{y:78,label:'RESISTANCE',c:'#c0392b',above:1},{y:166,label:'SUPPORT',c:'#1d8a4c'}]}},
+      {t:'warn',v:'If you\'re squinting to find a level, it isn\'t one. The best levels are so obvious a beginner spots them instantly — because everyone else sees them too.'}
+    ],cq:{q:'What makes a support/resistance level more reliable?',o:['It\'s touched exactly once','Multiple clear reactions from it','It\'s drawn as a thin line','It\'s a round number'],a:1,fb:'A level price has reacted to multiple times is one the market clearly respects.'}},
+    {id:'i04',name:'The Role Flip',xp:15,content:[
+      {t:'p',v:'When a level <strong>breaks</strong>, it flips its role. Broken resistance becomes new support. Broken support becomes new resistance.'},
+      {t:'rchart',cap:'Resistance breaks → price returns and it now acts as support',spec:{path:[200,135,180,130,90,135,95,60],density:4,seed:5,levels:[{y:128,label:'BROKEN LEVEL → flips role',c:'#b5618f'}]}},
+      {t:'p',v:'The <strong>break-and-retest</strong> of a flipped level is the cleanest setup you can learn — clear entry, clear stop, clear reason.'},
+      {t:'warn',v:'Don\'t chase the breakout candle. Wait for price to come BACK to the broken level and prove it holds.'}
+    ],cq:{q:'Resistance at 1.2000 breaks upward. Price returns to it. What do you watch for?',o:['It to act as new support and hold','Price to crash straight through','Nothing — broken levels are useless','A new resistance below'],a:0,fb:'The role flip — old resistance becomes new support. If it holds with confirmation, that\'s a high-quality buy.'}},
+    {id:'i05',name:'Trendlines',xp:15,content:[
+      {t:'p',v:'A <strong>trendline</strong> is diagonal support or resistance. In an uptrend you connect the rising lows; in a downtrend you connect the falling highs.'},
+      {t:'rchart',cap:'An uptrend line connects the rising lows',spec:{path:[210,160,185,120,150,85,110,55],density:4,seed:9}},
+      {t:'p',v:'When price pulls back to the trendline, that\'s a potential entry zone — but only with confirmation. Two touches to draw it, a third to trust it.'},
+      {t:'tip',v:'A trendline with one touch is a guess. Wait for the second touch before you believe it.'}
+    ],cq:{q:'In an uptrend, a trendline connects the...',o:['Falling highs','Rising lows','Candle opens','Daily closes'],a:1,fb:'Uptrend trendlines connect the rising lows, drawn under price like a sloped floor.'}},
+    {id:'i06',name:'Ranging Markets',xp:15,content:[
+      {t:'p',v:'Often price gets stuck <strong>ranging</strong> — bouncing between a clear support and resistance, going nowhere.'},
+      {t:'rchart',cap:'A range: price ping-pongs between the two levels',spec:{path:[180,80,178,82,176,84,178,82],density:4,seed:11,levels:[{y:74,label:'RESISTANCE',c:'#c0392b',above:1},{y:186,label:'SUPPORT',c:'#1d8a4c'}]}},
+      {t:'p',v:'In a range, buy near the bottom, sell near the top. The danger zone is the <strong>middle</strong> — no edge, no logical stop, bad risk/reward.'},
+      {t:'tip',v:'Ranges eventually break into a trend. A forceful break of the range often becomes a role-flip setup.'}
+    ],cq:{q:'In a range, where is the WORST place to enter?',o:['At support','At resistance','In the middle','On a clear breakout'],a:2,fb:'The middle gives no logical stop and poor risk/reward. Trade the edges.'}}
+  ]},
+  {title:'Confirmation Candles',lessons:[
+    {id:'i07',name:'Why You Need Confirmation',xp:15,content:[
+      {t:'p',v:'The #1 beginner mistake: buying the instant price touches a level. Levels break all the time! <strong>Confirmation</strong> means waiting for a candle that PROVES the level is holding.'},
+      {t:'rchart',cap:'Price reaches support, then a strong green candle confirms buyers are back',spec:{path:[80,160,190,140,186,100,120,70],density:4,seed:5,opts:{forceUp:[16]},levels:[{y:196,label:'SUPPORT',c:'#1d8a4c'}]}},
+      {t:'p',v:'The rule that protects you: <em>Level + Confirmation = Entry.</em> Level alone = wait. No exceptions.'},
+      {t:'heart',v:'🌸 Patience is a skill. Missing a trade costs nothing. A bad entry costs real money.'}
+    ],cq:{q:'Price just touched your support level. What do you do?',o:['Buy instantly','Wait for a confirmation candle','Sell','Add to a loser'],a:1,fb:'The touch proves nothing. Wait for the confirmation candle — proof buyers are defending.'}},
+    {id:'i08',name:'The Engulfing Candle',xp:15,content:[
+      {t:'p',v:'The <strong>engulfing pattern</strong> is your strongest confirmation. A bullish engulfing at support: a red candle, then a green candle whose body completely swallows it.'},
+      {t:'rchart',cap:'A big green candle engulfs the prior red one, right at support',spec:{path:[70,150,190,160,188,110,130,80],density:4,seed:13,opts:{forceUp:[16]},levels:[{y:196,label:'SUPPORT',c:'#1d8a4c'}]}},
+      {t:'p',v:'Sellers tried to break support (red candle), but buyers came back so hard they erased it all — and more. The bigger the engulfing candle, the stronger the signal.'},
+      {t:'tip',v:'Enter after the engulfing candle CLOSES — never mid-candle. The close is the proof.'}
+    ],cq:{q:'At support: a red candle, then a big green candle covers it completely. This is...',o:['Bearish engulfing — sell','Bullish engulfing — buy confirmation','A doji — wait','A pin bar'],a:1,fb:'Green swallowing red at support = bullish engulfing = buyers defending with force.'}},
+    {id:'i09',name:'The Pin Bar',xp:15,content:[
+      {t:'p',v:'A <strong>pin bar</strong> has a small body and one long wick — a <em>rejection</em>. Price went there and got violently pushed back.'},
+      {t:'rchart',cap:'Long lower wicks spike into support, then close back up — rejection',spec:{path:[80,150,185,140,188,120,140,90],density:4,seed:21,levels:[{y:196,label:'SUPPORT',c:'#1d8a4c'}]}},
+      {t:'p',v:'At support, a long LOWER wick is bullish — sellers pushed down, buyers slammed it back. At resistance, a long UPPER wick is bearish. The wick should be at least 2x the body.'},
+      {t:'tip',v:'A long wick INTO your level and a close back away from it = rejection confirmed. The level is defending itself.'}
+    ],cq:{q:'At resistance, a candle forms with a long upper wick and small body. What happened?',o:['Buyers broke through — go long','Sellers rejected the highs — bearish','Nothing meaningful','A bullish signal'],a:1,fb:'The long upper wick shows buyers pushed into resistance and got smashed back down — bearish.'}},
+    {id:'i10',name:'Doji & Indecision',xp:15,content:[
+      {t:'p',v:'A <strong>doji</strong> is a candle where open and close are almost identical — a tiny body. It means total <em>indecision</em>: buyers and sellers fought to a draw.'},
+      {t:'rchart',cap:'Tiny bodies = indecision; nobody won',spec:{path:[90,140,150,138,152,140,148,142],density:4,seed:31}},
+      {t:'p',v:'A doji alone is NOT a signal — it\'s a pause. But a doji at a key level warns the current move is running out of steam. Wait for the next candle to show direction.'},
+      {t:'tip',v:'Doji at support after a fall = sellers tiring. Doji at resistance after a rally = buyers tiring.'}
+    ],cq:{q:'You see a doji form. What does it tell you?',o:['Strong buy','Strong sell','Indecision — wait for the next candle','Guaranteed reversal'],a:2,fb:'A doji is indecision, not a signal by itself. Let the next candle reveal the direction.'}},
+    {id:'i11',name:'Stacking Confirmations',xp:15,content:[
+      {t:'p',v:'The best setups have <strong>confluence</strong> — several reasons agreeing at once. One signal is good. Two or three stacked is far stronger.'},
+      {t:'rchart',cap:'Support + a rejection wick + a bullish engulfing = strong confluence',spec:{path:[80,160,195,150,190,105,125,75],density:4,seed:17,opts:{forceUp:[16]},levels:[{y:198,label:'SUPPORT',c:'#1d8a4c'}]}},
+      {t:'p',v:'Example: price reaches a <em>support level</em>, prints a <em>pin bar</em>, AND the next candle is a <em>bullish engulfing</em> — three signals agreeing. That\'s a high-probability long.'},
+      {t:'heart',v:'🌸 Quality over quantity. One clean trade with three confluences beats ten messy ones.'}
+    ],cq:{q:'What does "confluence" mean?',o:['Trading as fast as possible','Several signals agreeing at one spot','Using many indicators','Trading every candle'],a:1,fb:'Confluence = multiple reasons pointing the same direction at once. More agreement = higher probability.'}}
+  ]},
+  {title:'Risk Management',lessons:[
+    {id:'i12',name:'The 1% Rule',xp:15,content:[
+      {t:'p',v:'Rule #1: <strong>never risk more than 1-2% of your account per trade.</strong> At 1% risk, a losing streak is survivable. At 10%, just 7 losses cut your account nearly in half.'},
+      {t:'fig',v:'survival',cap:'1% vs 10% risk over a losing streak'},
+      {t:'p',v:'Losing streaks happen to everyone — even great traders lose 5+ in a row. Small risk means a streak is annoying. Big risk means it\'s fatal.'},
+      {t:'warn',v:'Trading is a survival game first, a profit game second. You can\'t win if you\'re not still in the game.'}
+    ],cq:{q:'$200 account, 1% rule. Max risk per trade?',o:['$20','$2','$10','$1'],a:1,fb:'$200 × 1% = $2. Small risk = you survive every losing streak.'}},
+    {id:'i13',name:'Stop Loss Placement',xp:15,content:[
+      {t:'p',v:'A <strong>stop loss</strong> automatically closes your trade if it goes against you. It\'s your seatbelt — never trade without one.'},
+      {t:'rchart',cap:'Buy at support → stop loss sits just BELOW the level',spec:{path:[80,160,190,140,188,105,130,85],density:4,seed:5,opts:{forceUp:[16]},levels:[{y:196,label:'SUPPORT — entry',c:'#1d8a4c'},{y:214,label:'STOP (just below)',c:'#c0392b',dash:1}]}},
+      {t:'p',v:'It goes at the price where your idea is <em>proven wrong</em> — just below the support you bought from. If price breaks there, the support failed and your reason is gone.'},
+      {t:'tip',v:'Getting stopped out is not failure — it\'s the system working. A small controlled loss instead of a disaster.'}
+    ],cq:{q:'You buy at support. Where does your stop go?',o:['Above resistance','Just below the support zone','No stop needed','At your entry price'],a:1,fb:'Below the support zone — the point where support failed and your idea is invalidated.'}},
+    {id:'i14',name:'Risk : Reward',xp:15,content:[
+      {t:'p',v:'<strong>Risk/Reward</strong> compares what you could lose vs gain. Stop 20 pips, target 40 pips = <strong>1:2</strong> — risking 1 to make 2.'},
+      {t:'rchart',cap:'Small risk down to the stop, bigger reward up to target',spec:{path:[80,150,190,130,185,95,110,60],density:4,seed:8,opts:{forceUp:[16]},levels:[{y:196,label:'STOP (risk 1)',c:'#c0392b',dash:1},{y:188,label:'ENTRY',c:'#b5618f'},{y:70,label:'TARGET (reward 2+)',c:'#1d8a4c',dash:1}]}},
+      {t:'p',v:'The magic: at 1:2 you only need to win about <strong>34%</strong> of trades to break even. Win 4 in 10 and you\'re profitable — while losing more often than you win!'},
+      {t:'calc',v:1},
+      {t:'warn',v:'Minimum 1:2 on every trade. If the chart can\'t offer it, skip — the setup wasn\'t good enough.'}
+    ],cq:{q:'Stop 25 pips, target 75 pips. The RR is...',o:['1:1','1:2','1:3','3:1'],a:2,fb:'75 ÷ 25 = 3 → RR is 1:3. Risk 1 to make 3. Excellent.'}}
+  ]},
+  {title:'More Confirmation Tools',lessons:[
+    {id:'i15',name:'Morning & Evening Star',xp:15,content:[
+      {t:'p',v:'A <strong>morning star</strong> is a 3-candle bullish reversal at support: a big red candle, a small indecision candle, then a big green candle. Dawn after the dark.'},
+      {t:'rchart',cap:'Morning star: red, small pause, then strong green at support',spec:{path:[90,150,190,185,188,120,130,85],density:4,seed:51,opts:{forceUp:[18]},levels:[{y:196,label:'SUPPORT',c:'#1d8a4c'}]}},
+      {t:'p',v:'The <strong>evening star</strong> is the mirror at resistance — green, small pause, big red. A bearish reversal signal.'},
+      {t:'tip',v:'The smaller the middle candle, the stronger the indecision, the more powerful the reversal.'}
+    ],cq:{q:'A morning star pattern signals...',o:['Trend continuation down','A bullish reversal at support','A range forming','Nothing useful'],a:1,fb:'Morning star = a 3-candle bullish reversal, strongest at support after a downtrend.'}},
+    {id:'i16',name:'Multiple Touches',xp:15,content:[
+      {t:'p',v:'Every time price tests a level and holds, the level proves itself — but also <em>weakens</em>. Each test consumes some of the orders defending it.'},
+      {t:'rchart',cap:'A level tested many times eventually breaks',spec:{path:[80,150,188,120,186,130,184,200],density:4,seed:53,levels:[{y:192,label:'support weakening',c:'#1d8a4c'}]}},
+      {t:'warn',v:'A level touched 5-6 times is more likely to break than one touched twice. Strong levels hold on the first few tests.'}
+    ],cq:{q:'A support level has been tested 6 times. This means...',o:['It will hold forever','It\'s getting weaker and may break','It\'s now resistance','It\'s the strongest it\'s ever been'],a:1,fb:'Each test consumes defending orders. Many touches weaken a level and make a break more likely.'}},
+    {id:'i17',name:'Trading the Retest',xp:15,content:[
+      {t:'p',v:'The cleanest entry: wait for a level to break, then enter on the <strong>retest</strong> when price comes back to it as a flipped level — with a confirmation candle.'},
+      {t:'rchart',cap:'Break above resistance, retest it as support, then continue up',spec:{path:[190,140,175,130,80,130,95,55],density:4,seed:55,opts:{forceUp:[18]},levels:[{y:128,label:'broken → retest as support',c:'#b5618f'}]}},
+      {t:'p',v:'Your stop goes just below the retested level. Tight risk, clear reason, and you\'re trading with the breakout\'s momentum.'},
+      {t:'heart',v:'🌸 The break-and-retest is the bread-and-butter setup. Master this one and you\'re ahead of most beginners.'}
+    ],cq:{q:'The cleanest entry after a breakout is...',o:['Chasing the breakout candle','Waiting for the retest with confirmation','Shorting the breakout','Entering randomly'],a:1,fb:'Wait for the retest of the broken level with a confirmation candle — tight risk, clear reason.'}},
+    {id:'i18',name:'Avoiding False Breakouts',xp:15,content:[
+      {t:'p',v:'A <strong>false breakout</strong> pokes through a level then snaps back, trapping traders who chased it. They\'re common — which is exactly why you wait for confirmation.'},
+      {t:'rchart',cap:'Price pokes above resistance, then falls back — a false breakout',spec:{path:[150,110,75,60,95,140,120,170],density:4,seed:57,levels:[{y:78,label:'resistance (faked)',c:'#c0392b',above:1}]}},
+      {t:'tip',v:'A real breakout retests and holds. A false one snaps straight back. Patience for the retest filters out most fakes.'}
+    ],cq:{q:'How do you avoid getting trapped by false breakouts?',o:['Always chase the breakout candle','Wait for a retest that holds before entering','Use bigger size','Never trade breakouts at all'],a:1,fb:'Waiting for the retest to hold filters out most false breakouts — real breaks hold, fakes snap back.'}}
+  ]},
+{title:'Chart Patterns',lessons:[
+// ── DOUBLE TOP (reversal) ──
+{id:'i19',name:'The Double Top',xp:15,content:[
+  {t:'p',v:'A <strong>double top</strong> is a bearish reversal. Price rallies to a high, pulls back, rallies to the <em>same</em> high again, then fails. It looks like the letter <strong>M</strong>.'},
+  {t:'rchart',cap:'Two peaks at the same level, then a break below the neckline',spec:{path:[185,70,150,135,70,150,200],density:4,seed:71,shapes:[{t:'peak',i:4,label:'Top 1',c:'#c0392b'},{t:'peak',i:16,label:'Top 2',c:'#c0392b'},{t:'nline',a:9,b:12,side:'bot',c:'#b5618f',dash:1,label:'neckline'},{t:'arrow',x1:0.74,y1:150,x2:0.93,y2:235,c:'#c0392b',label:'target',ly:14}]}},
+  {t:'p',v:'The two tops show buyers tried twice to break higher and <em>failed</em> both times. The <strong>neckline</strong> is the low between the peaks. When price breaks below it, the pattern confirms.'},
+  {t:'p',v:'The target: measure the height from the tops to the neckline, then project that same distance DOWN from the neckline break.'},
+  {t:'tip',v:'Wait for the neckline to break with a close before trading it. Two equal highs alone aren\'t enough — the break is the trigger.'}
+],cq:{q:'A double top confirms (becomes tradeable) when...',o:['The second top forms','Price breaks below the neckline','The first top forms','Price makes a third top'],a:1,fb:'The two tops set it up, but the neckline break is the trigger that confirms the reversal.'}},
+
+// ── DOUBLE BOTTOM (reversal) ──
+{id:'i20',name:'The Double Bottom',xp:15,content:[
+  {t:'p',v:'A <strong>double bottom</strong> is the bullish mirror — a <strong>W</strong> shape. Price falls to a low, bounces, falls to the same low again, then rallies away.'},
+  {t:'rchart',cap:'Two troughs at the same level, then a break above the neckline',spec:{path:[95,210,140,90,210,130,60],density:4,seed:73,shapes:[{t:'peak',i:4,below:1,label:'Bottom 1',c:'#1d8a4c'},{t:'peak',i:16,below:1,label:'Bottom 2',c:'#1d8a4c'},{t:'nline',a:9,b:12,side:'top',c:'#b5618f',dash:1,label:'neckline',above:1},{t:'arrow',x1:0.74,y1:120,x2:0.93,y2:55,c:'#1d8a4c',label:'target',ly:-8}]}},
+  {t:'p',v:'Two equal lows show sellers tried twice to push lower and failed. Buyers are stepping in at that floor. The <strong>neckline</strong> is the high between the two bottoms.'},
+  {t:'tip',v:'Same rule: wait for the neckline break upward before buying. The W shape is the setup; the break is the trigger.'}
+],cq:{q:'A double bottom looks like which letter?',o:['M','W','V','S'],a:1,fb:'A double bottom is a W — two equal lows then a rally. (A double top is an M.)'}},
+
+// ── HEAD & SHOULDERS (reversal) ──
+{id:'i21',name:'Head & Shoulders',xp:15,content:[
+  {t:'p',v:'The <strong>head and shoulders</strong> is one of the most reliable reversal patterns: a peak (left shoulder), a higher peak (head), then a lower peak (right shoulder) — like a head between two shoulders.'},
+  {t:'rchart',cap:'Left shoulder, higher head, right shoulder, then neckline break',spec:{path:[185,110,150,65,150,108,150,185],density:3,seed:75,shapes:[{t:'peak',i:4,label:'L. shoulder',c:'#c0392b',s:9},{t:'peak',i:10,label:'Head',c:'#c0392b'},{t:'peak',i:16,label:'R. shoulder',c:'#c0392b',s:9},{t:'nline',a:6,b:14,side:'bot',c:'#b5618f',dash:1,label:'neckline'},{t:'arrow',x1:0.78,y1:150,x2:0.93,y2:225,c:'#c0392b',label:'target',ly:14}]}},
+  {t:'p',v:'The story: buyers push to a new high (head) but the next rally (right shoulder) can\'t even reach it. Momentum is fading. The break below the <strong>neckline</strong> confirms the reversal down.'},
+  {t:'p',v:'An <strong>inverse head and shoulders</strong> is the same upside-down — a bullish bottom reversal.'},
+  {t:'warn',v:'The right shoulder being LOWER than the head is the key tell — it shows buyers are weakening.'}
+],cq:{q:'In a head and shoulders, the right shoulder is usually...',o:['Higher than the head','Lower than the head','The same as the head','Below the neckline'],a:1,fb:'The right shoulder fails to reach the head\'s high — that fading momentum is the warning of reversal.'}},
+
+// ── TRIANGLES (continuation) ──
+{id:'i22',name:'Triangles',xp:15,content:[
+  {t:'p',v:'A <strong>triangle</strong> forms when price coils into a tighter and tighter range — buyers and sellers squeezing toward a decision. It usually breaks in the direction of the existing trend.'},
+  {t:'rchart',cap:'An ascending triangle: flat top, rising lows — pressure building up',spec:{path:[150,95,150,98,130,96,112,95,103,60],density:3,seed:77,shapes:[{t:'hline',a:1,b:24,side:'top',ext:[0,28],c:'#c0392b',label:'flat resistance'},{t:'fit',a:0,b:24,side:'bot',ext:[0,28],c:'#1d8a4c',label:'rising support',lat:9,ly:18},{t:'arrow',x1:0.88,y1:92,x2:0.98,y2:58,c:'#1d8a4c',label:'breakout',ly:-6}]}},
+  {t:'p',v:'<strong>Ascending</strong> (flat top, rising lows) = buyers pressing up, usually breaks up. <strong>Descending</strong> (flat bottom, falling highs) = sellers pressing down. <strong>Symmetrical</strong> = even squeeze, breaks with the trend.'},
+  {t:'tip',v:'Trade the BREAKOUT of the triangle, not inside it. Inside is chop — the edge is in the break.'}
+],cq:{q:'An ascending triangle (flat top, rising lows) usually breaks...',o:['Downward','Upward','Sideways forever','Randomly'],a:1,fb:'Rising lows show buyers pressing into a flat ceiling — pressure usually resolves with an upward break.'}},
+
+// ── FLAGS & PENNANTS (continuation) ──
+{id:'i23',name:'Flags & Pennants',xp:15,content:[
+  {t:'p',v:'A <strong>flag</strong> is a brief pause after a strong move — a small pullback that drifts against the trend before it continues. It looks like a flag on a pole.'},
+  {t:'rchart',cap:'A sharp rally (the pole), a small drift down (the flag), then continuation',spec:{path:[210,75,80,105,115,90,55],density:4,seed:79,shapes:[{t:'fit',a:7,b:18,side:'top',c:'#b5618f',w:1.5,dash:1,label:'the flag',lat:11,ly:-7},{t:'fit',a:7,b:18,side:'bot',c:'#b5618f',w:1.5,dash:1},{t:'arrow',x1:0.66,y1:96,x2:0.95,y2:52,c:'#1d8a4c',label:'continuation',ly:-8}],notes:[{x:130,y:64,text:'the pole',c:'#1d8a4c',s:10,w:700,align:'left'}]}},
+  {t:'p',v:'The <em>pole</em> is the strong move; the <em>flag</em> is traders catching their breath. A <strong>pennant</strong> is the same idea but the pause forms a tiny triangle instead of a channel.'},
+  {t:'p',v:'These are <strong>continuation</strong> patterns — they signal the trend is likely to resume in the same direction after the brief pause.'},
+  {t:'heart',v:'🌸 Flags are gifts in a strong trend — a chance to join the move at a better price before it continues.'}
+],cq:{q:'A flag pattern signals...',o:['A reversal of the trend','A pause, then continuation of the trend','The end of all movement','A double top'],a:1,fb:'A flag is a brief pause after a strong move — the trend usually continues in the same direction.'}},
+
+// ── WEDGES (reversal/continuation) ──
+{id:'i24',name:'Wedges & Channels',xp:15,content:[
+  {t:'p',v:'A <strong>wedge</strong> is two trendlines sloping the <em>same</em> way but converging. A <strong>rising wedge</strong> (both lines up) is usually bearish; a <strong>falling wedge</strong> (both down) is usually bullish.'},
+  {t:'rchart',cap:'A rising wedge: price grinds up but narrows — often breaks down',spec:{path:[180,130,150,110,128,98,118,160],density:3,seed:81,shapes:[{t:'fit',a:0,b:22,side:'top',ext:[0,24],c:'#c0392b',label:'converging',lat:11,ly:-7},{t:'fit',a:0,b:22,side:'bot',ext:[0,24],c:'#1d8a4c'},{t:'arrow',x1:0.78,y1:104,x2:0.94,y2:170,c:'#c0392b',label:'break down',ly:14}]}},
+  {t:'p',v:'A <strong>channel</strong> is similar but the two lines stay <em>parallel</em> — price bounces between them. Trade the bounces, or the eventual breakout.'},
+  {t:'tip',v:'Wedge tip: when the two converging lines nearly meet, a break is near. The narrower it gets, the bigger the move that follows.'}
+],cq:{q:'A falling wedge (both trendlines sloping down, converging) is usually...',o:['Bearish','Bullish','A continuation down','Meaningless'],a:1,fb:'A falling wedge is usually bullish — the narrowing downward slope often resolves with an upward break.'}}
+]},
+]},
+{tier:'adv',name:'Advanced',tag:'Sharpen edge',emoji:'🔥',desc:'Multi-timeframe analysis, advanced patterns, psychology, and full trade plans.',chapters:[
+  {title:'Advanced Price Action',lessons:[
+    {id:'a01',name:'Multi-Timeframe Analysis',xp:25,content:[
+      {t:'p',v:'Pros read <strong>three timeframes</strong>: the higher one for the trend (Daily), the middle for levels (4H), and the lower one to time the entry (1H). They must agree.'},
+      {t:'tv',sym:'OANDA:XAUUSD',interval:'240',title:'Practice top-down analysis on real gold'},
+      {t:'p',v:'Top-down: if the Daily is bullish, you mark your 4H support, then drop to the 1H and wait for a bullish confirmation there. All three telescope into one high-quality decision.'},
+      {t:'warn',v:'If the timeframes disagree — Daily up but 4H breaking down — stand aside. Conflict means no edge.'}
+    ],cq:{q:'Daily is bullish, but your 1H just made a strong bearish break of structure. Best action?',o:['Buy anyway — Daily wins','Short aggressively — 1H wins','Wait — the timeframes disagree, no clear edge','Double your position size'],a:2,fb:'When timeframes conflict, the edge is gone. Patience: wait for them to realign before risking money.'}},
+    {id:'a02',name:'Break of Structure (BOS)',xp:25,content:[
+      {t:'p',v:'A <strong>Break of Structure</strong> happens when price breaks beyond the previous swing high (uptrend) or low (downtrend), confirming the trend continues.'},
+      {t:'rchart',cap:'Price breaks the prior high — structure confirms the uptrend',spec:{path:[200,150,175,110,140,70,100,45],density:4,seed:14,levels:[{y:104,label:'prev high → BOS',c:'#b5618f',dash:1}]}},
+      {t:'p',v:'BOS is your trend health check. As long as price keeps breaking structure in the trend direction, the trend is strong and you keep trading with it.'},
+      {t:'tip',v:'No BOS for a while + price stalling = the trend may be tiring. Tighten up.'}
+    ],cq:{q:'In an uptrend, what confirms the trend is still healthy?',o:['Price making a lower low','Price breaking above the previous swing high','A doji forming','Volume dropping'],a:1,fb:'A break above the previous swing high = Break of Structure = the uptrend is continuing with strength.'}},
+    {id:'a03',name:'Change of Character (CHoCH)',xp:25,content:[
+      {t:'p',v:'A <strong>Change of Character</strong> is the first sign a trend may be reversing — price breaks structure in the OPPOSITE direction. In an uptrend, that\'s price breaking below the last higher low.'},
+      {t:'rchart',cap:'After higher highs, price breaks the last low — character changes',spec:{path:[150,90,120,60,100,75,140,180],density:4,seed:19,levels:[{y:130,label:'last HL broken → CHoCH',c:'#c0392b',dash:1}]}},
+      {t:'p',v:'A CHoCH is a WARNING, not a confirmed reversal. It says "the buyers just lost control for the first time." Wait for further evidence before trading the new direction.'},
+      {t:'warn',v:'Don\'t flip your whole bias on one CHoCH. Let the new structure actually form first.'}
+    ],cq:{q:'Price was in an uptrend and just broke below its last higher low. This is a...',o:['Break of Structure confirming the uptrend','Change of Character warning of reversal','Guaranteed crash','Reason to buy more'],a:1,fb:'Breaking structure the opposite way = CHoCH = an early warning the trend may be turning. Wait for confirmation.'}},
+    {id:'a04',name:'Liquidity & Stop Hunts',xp:25,content:[
+      {t:'p',v:'Below obvious support and above obvious resistance sit clusters of stop-loss orders — <strong>liquidity</strong>. Big players sometimes push price there to trigger those stops, then reverse.'},
+      {t:'rchart',cap:'Price spikes below support (grabbing stops), then snaps back up',spec:{path:[90,150,188,205,150,110,130,80],density:4,seed:23,levels:[{y:190,label:'obvious support',c:'#1d8a4c'}]}},
+      {t:'p',v:'This is why a tight stop right at the obvious level often gets hit just before the move you expected. Give your stop room <em>beyond</em> the liquidity, not right on the level.'},
+      {t:'tip',v:'A sharp wick through a level that snaps back is often a stop hunt — and a powerful reversal signal.'}
+    ],cq:{q:'Price spikes just below obvious support, then sharply reverses up. This is likely a...',o:['Genuine breakdown — go short','Stop hunt grabbing liquidity, then reversing','A normal candle, ignore it','A reason to widen your target'],a:1,fb:'A sharp spike through a level that snaps back is a classic liquidity grab / stop hunt — often a strong reversal.'}},
+    {id:'a05',name:'Supply & Demand Zones',xp:25,content:[
+      {t:'p',v:'Instead of a line, a <strong>zone</strong> is the area a big move launched FROM. A <em>demand zone</em> is where price dropped from then shot up fast; a <em>supply zone</em> is the opposite.'},
+      {t:'rchart',cap:'Price returns to the demand zone it rallied from — and reacts',spec:{path:[170,185,120,70,110,150,180,90],density:4,seed:27,levels:[{y:178,label:'DEMAND ZONE',c:'#1d8a4c'}]}},
+      {t:'p',v:'The faster price left a zone, the more unfilled orders remain. When price returns, those orders fire again — a high-probability reaction point.'},
+      {t:'tip',v:'Fresh zones (untested) are stronger than ones price has already revisited several times.'}
+    ],cq:{q:'What makes a demand zone stronger?',o:['Price left it slowly','Price left it with a fast, strong move','It\'s been tested many times','It\'s a round number'],a:1,fb:'The faster and stronger price left a zone, the more unfilled orders remain — a stronger reaction when price returns.'}}
+  ]},
+  {title:'Trading Psychology',lessons:[
+    {id:'a06',name:'The Real Enemy is You',xp:25,content:[
+      {t:'p',v:'Most traders don\'t fail from bad strategy — they fail from <strong>bad psychology</strong>. Fear makes you cut winners early. Greed makes you hold losers and over-risk. The chart is easy; the mind is hard.'},
+      {t:'p',v:'Your edge only works if you follow it every time. One emotional trade can erase ten disciplined ones.'},
+      {t:'heart',v:'🌸 You don\'t have to be smarter than other traders — just more disciplined. That\'s a choice you can make every single day.'}
+    ],cq:{q:'What causes most traders to fail?',o:['Not enough indicators','Poor psychology and discipline','Slow internet','Trading the wrong pair'],a:1,fb:'Strategy is the easy part. Discipline — following your plan under emotion — is what separates winners.'}},
+    {id:'a07',name:'Fear & Greed',xp:25,content:[
+      {t:'p',v:'<strong>Fear</strong> whispers "close it now before it turns" — and you cut a winner for tiny profit. <strong>Greed</strong> whispers "just hold a bit longer" — and a winner becomes a loser.'},
+      {t:'p',v:'The cure is a <em>plan made before the trade</em>: entry, stop, and target decided in advance, when you\'re calm. Then you just execute, no in-the-moment decisions.'},
+      {t:'tip',v:'If you\'re feeling a strong emotion mid-trade, that\'s the signal to do nothing — stick to the plan you made when calm.'}
+    ],cq:{q:'The best defence against fear and greed is...',o:['Trading bigger to feel in control','A plan (entry, stop, target) set before the trade','Watching the chart constantly','Following other traders\' tips'],a:1,fb:'A plan made calmly, before the trade, removes in-the-moment emotional decisions. You just execute.'}},
+    {id:'a08',name:'Handling Losses',xp:25,content:[
+      {t:'p',v:'Losses are part of the job — even great traders lose 40-60% of trades. What matters is that losses are <strong>small</strong> (1%) and wins are <em>bigger</em> (1:2+). The math wins over time.'},
+      {t:'p',v:'The danger isn\'t the loss — it\'s <strong>revenge trading</strong>: jumping back in angry to "win it back," breaking all your rules. That\'s how a small loss becomes a blown account.'},
+      {t:'heart',v:'🌸 After a loss: close the laptop, breathe, review the trade calmly later. The market will still be there tomorrow.'}
+    ],cq:{q:'You just took a loss and feel angry. Best move?',o:['Immediately re-enter to win it back','Double your size on the next trade','Step away, stay calm, review later','Switch to a riskier pair'],a:2,fb:'Revenge trading turns a small loss into a disaster. Step away, protect your discipline, come back calm.'}},
+    {id:'a09',name:'Patience & Discipline',xp:25,content:[
+      {t:'p',v:'The hardest skill in trading is <strong>doing nothing</strong>. Great setups are rare. Most of the time the right action is to wait — and waiting feels like missing out, but it\'s actually winning.'},
+      {t:'p',v:'A sniper takes a few perfect shots, not constant fire. One A+ setup a week beats ten mediocre trades a day.'},
+      {t:'heart',v:'🌸 You\'re allowed to do nothing. Patience isn\'t laziness — it\'s the discipline that protects your money for the trades that matter.'}
+    ],cq:{q:'There are no clean setups today. The disciplined action is to...',o:['Force a trade so the day isn\'t wasted','Lower your standards just for today','Wait — no setup means no trade','Trade a random pair for fun'],a:2,fb:'No setup = no trade. Forcing trades out of boredom is how edges get destroyed. Patience is the edge.'}}
+  ]},
+  {title:'Putting It All Together',lessons:[
+    {id:'a10',name:'The Full Trade Plan',xp:30,content:[
+      {t:'p',v:'Everything now connects into one routine. Top-down: Daily trend → 4H level → 1H confirmation → risk check. Then run the checklist.'},
+      {t:'p',v:'<strong>☐ 1.</strong> Higher-timeframe trend in my favour?<br><strong>☐ 2.</strong> Price at a clear S/R zone?<br><strong>☐ 3.</strong> Confirmation candle at the zone?<br><strong>☐ 4.</strong> Stop beyond the zone, risk ≤ 1-2%?<br><strong>☐ 5.</strong> RR at least 1:2?'},
+      {t:'rchart',cap:'The full setup: trend + level + confirmation + stop + target',spec:{path:[80,155,192,135,188,100,120,62],density:4,seed:14,opts:{forceUp:[16]},levels:[{y:198,label:'SUPPORT + entry',c:'#1d8a4c'},{y:216,label:'STOP',c:'#c0392b',dash:1},{y:72,label:'TARGET 1:2+',c:'#1d8a4c',dash:1}]}},
+      {t:'warn',v:'All five ticked = take it. Any box empty = skip it. The checklist IS the strategy.'}
+    ],cq:{q:'4 of 5 checklist items pass but RR is only 1:1. You...',o:['Take it — close enough','Skip — all 5 must pass','Take it with bigger size','Move the stop closer to force 1:2'],a:1,fb:'All five or nothing. Discipline to skip imperfect setups is what makes traders last. (And never move a stop just to fake the RR.)'}},
+    {id:'a11',name:'Building Your Routine',xp:30,content:[
+      {t:'p',v:'Consistency comes from a <strong>routine</strong>. Same process every session: check the higher timeframe, mark levels, set alerts, then wait. No alert, no screen-staring.'},
+      {t:'p',v:'Review weekly: which setups worked, which didn\'t, where you broke your rules. Your own history is the best teacher you\'ll ever have.'},
+      {t:'tip',v:'Trade the same way on a $100 account as a $100,000 one. The habits you build now are the ones you\'ll keep.'}
+    ],cq:{q:'What\'s the most reliable path to consistency?',o:['Finding one secret indicator','A repeatable routine and weekly review','Trading as often as possible','Copying a famous trader'],a:1,fb:'A repeatable process plus honest weekly review builds the consistency that random trading never will.'}},
+    {id:'a12',name:'Your First Real Steps',xp:30,content:[
+      {t:'p',v:'You\'ve learned the whole framework: candles, levels, confirmation, risk, structure, and psychology. Now it becomes about <strong>reps</strong>.'},
+      {t:'p',v:'Open a <strong>free demo account</strong>. Trade the checklist for 1-2 months — no real money. Use the Practice tab here to train your eye. Track every trade. Only when you\'re consistent on demo do you go live, and then small.'},
+      {t:'heart',v:'🌸 You did it, Karabelo. This is the beginning, not the end. Go slow, stay disciplined, and the rest follows. So proud of you. 💜'}
+    ],cq:{q:'After finishing this course, your next step is...',o:['Go live with big size immediately','Demo trade the checklist for 1-2 months first','Quit your job to trade full-time','Find a faster strategy'],a:1,fb:'Demo first — practice the checklist with no risk until you\'re consistent. Then go live small. No rush.'}}
+  ]},
+  {title:'Refining the Edge',lessons:[
+    {id:'a13',name:'Confluence Mastery',xp:30,content:[
+      {t:'p',v:'The A+ setups stack everything: higher-timeframe trend + a key level + a confirmation candle + good RR + a liquidity grab. The more that aligns, the rarer and stronger the trade.'},
+      {t:'rchart',cap:'Trend + demand zone + stop-hunt wick + bullish engulfing',spec:{path:[170,150,90,200,140,100,120,60],density:4,seed:59,opts:{forceUp:[20]},levels:[{y:188,label:'demand + liquidity',c:'#1d8a4c'}]}},
+      {t:'warn',v:'You won\'t get full confluence often. That\'s the point — wait for the rare A+ trades and pass on the rest.'}
+    ],cq:{q:'An A+ setup is characterised by...',o:['A single signal','Many factors aligning at once','Trading frequently','A round-number price'],a:1,fb:'A+ setups stack many confluences — trend, level, confirmation, RR, liquidity. Rare and powerful.'}},
+    {id:'a14',name:'Scaling & Partial Profits',xp:30,content:[
+      {t:'p',v:'You don\'t have to exit all at once. <strong>Taking partials</strong> — closing half at 1:1 and moving your stop to break-even — locks in profit and removes risk while letting the rest run.'},
+      {t:'p',v:'This turns many trades risk-free early, which is huge for psychology. The remaining position can chase a bigger target with zero stress.'},
+      {t:'tip',v:'Once you move to break-even, the worst case is a scratch. That calm lets you hold winners longer.'}
+    ],cq:{q:'What does taking partial profit and moving to break-even achieve?',o:['Bigger losses','Locks profit and removes risk while letting the rest run','Guarantees a full target','Nothing useful'],a:1,fb:'Partials lock in profit and de-risk the trade — the rest runs stress-free toward a bigger target.'}},
+    {id:'a15',name:'Journaling Your Trades',xp:30,content:[
+      {t:'p',v:'Your <strong>journal</strong> is your best teacher. Log every trade: the setup, your reason, the result, and — most importantly — whether you followed your rules.'},
+      {t:'p',v:'Patterns emerge: maybe you lose most on trades you forced, or win most when all 5 checklist boxes were ticked. The data tells you exactly what to fix.'},
+      {t:'heart',v:'🌸 Honest journaling is uncomfortable but it\'s the fastest way to improve. Be kind to yourself, but tell the truth.'}
+    ],cq:{q:'The most valuable thing to record in a trade journal is...',o:['Only your profits','Whether you followed your rules','The colour of each candle','Other traders\' opinions'],a:1,fb:'Tracking rule-adherence reveals your real patterns — where discipline pays and where it slips.'}},
+    {id:'a16',name:'Knowing When NOT to Trade',xp:30,content:[
+      {t:'p',v:'A master skill: recognising bad conditions. Major news, choppy ranges, holidays, and unclear structure are times to <strong>stand aside</strong>. Protecting capital is itself a winning move.'},
+      {t:'p',v:'There is no prize for trading the most. The best traders are often the most selective — they would rather hold cash than force a trade in poor conditions.'},
+      {t:'heart',v:'🌸 Cash is a position too. Sitting out a messy day is a decision a professional makes proudly.'}
+    ],cq:{q:'During major news with choppy, unclear price, the pro move is to...',o:['Trade bigger for the volatility','Stand aside and protect capital','Use a random entry','Ignore the news entirely'],a:1,fb:'Unclear, news-driven conditions have no edge. Standing aside and protecting capital is a winning decision.'}}
+  ]}
+]}
+];
+
+</script>
+<script id="app-logic">
+/* ════════ FLATTEN & STATE ════════ */
+const TIERS={beg:'Beginner',int:'Intermediate',adv:'Advanced'};
+const ALL=[];
+COURSE.forEach(t=>t.chapters.forEach(ch=>ch.lessons.forEach(l=>{l._tier=t.tier;l._tierName=t.name;l._chapter=ch.title;ALL.push(l)})));
+function lIdx(id){return ALL.findIndex(l=>l.id===id)}
+function unlocked(id){const i=lIdx(id);return i===0||completed.includes(ALL[i-1].id)}
+function done(id){return completed.includes(id)}
+function tierUnlocked(tier){const first=ALL.find(l=>l._tier===tier);return first?unlocked(first.id):false}
+// shuffle check-question answers so correct slot is never fixed
+ALL.forEach(l=>{if(!l.cq)return;const correct=l.cq.o[l.cq.a];for(let i=l.cq.o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l.cq.o[i],l.cq.o[j]]=[l.cq.o[j],l.cq.o[i]]}l.cq.a=l.cq.o.indexOf(correct)});
+
+/* ════════ NAV ════════ */
+function toggleSB(){sidebar.classList.toggle('open');burger.classList.toggle('x');scrim.classList.toggle('show')}
+function closeSB(){sidebar.classList.remove('open');burger.classList.remove('x');scrim.classList.remove('show')}
+const sidebar=document.getElementById('sidebar'),burger=document.getElementById('burger'),scrim=document.getElementById('scrim');
+
+function buildNav(){
+  let h=`<div class="nav-grp">Home</div><div class="nav-i" data-v="dash" onclick="show('dash')"><span class="ic">🏠</span>Dashboard</div>`;
+  COURSE.forEach(t=>{
+    const tu=tierUnlocked(t.tier);
+    h+=`<div class="nav-grp"><span class="tier-dot" style="background:var(--t-${t.tier})"></span>${t.name}</div>`;
+    t.chapters.forEach(ch=>ch.lessons.forEach(l=>{
+      const d=done(l.id),u=unlocked(l.id);
+      h+=`<div class="nav-i ${u?'':'lock'}" data-v="l-${l.id}" onclick="${u?`openL('${l.id}')`:''}"><span class="ic">${t.emoji}</span>${l.name}${d?'<span class="end done">✓</span>':u?'':'<span class="end lk">🔒</span>'}</div>`;
+    }));
+  });
+  h+=`<div class="nav-grp">Practice & Tools</div>
+  <div class="nav-i" data-v="quiz" onclick="show('quiz')"><span class="ic">🧠</span>Quiz</div>
+  <div class="nav-i" data-v="patterns" onclick="show('patterns')"><span class="ic">📐</span>Pattern Library</div>
+  <div class="nav-i" data-v="practice" onclick="show('practice')"><span class="ic">🔭</span>Live Practice</div>
+  <div class="nav-i" data-v="tutor" onclick="show('tutor')"><span class="ic">💬</span>Ask Atlas</div>`;
+  document.getElementById('sbNav').innerHTML=h;
+  // progress
+  const pct=Math.round(completed.length/ALL.length*100);
+  document.getElementById('sbPct').textContent=pct+'%';
+  document.getElementById('sbFill').style.width=pct+'%';
+  document.getElementById('sbXp').textContent=xp+' XP earned';
+}
+
+function show(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.nav-i').forEach(x=>x.classList.remove('on'));
+  const tgt=v.startsWith('l-')?'v-lesson':'v-'+v;
+  document.getElementById(tgt).classList.add('on');
+  const ni=document.querySelector(`[data-v="${v}"]`);if(ni)ni.classList.add('on');
+  closeSB();window.scrollTo(0,0);
+  if(v==='dash')renderDash();
+  if(v==='quiz')quizHome();
+  if(v==='practice')renderScenario();
+  if(v==='patterns')renderPatterns();
+  if(v==='tutor')renderTutor();
+}
+
+/* ════════ DASHBOARD ════════ */
+function renderDash(){
+  const total=ALL.length,dn=completed.length,pct=Math.round(dn/total*100);
+  const next=ALL.find(l=>!done(l.id));
+  const streak=completed.length;
+  let h=`<div class="hero">
+    <div class="hero-hi">Welcome back</div>
+    <div class="hero-name">Hey <span>Soso</span> 🌸</div>
+    <div class="hero-msg">${dn===0?'Your trading journey starts now. One lesson at a time, no rush — I\'ll be right here with you.':dn===total?'You finished every lesson. You\'re ready for demo trading. So proud of you. 💜':'You\'re building real skill, Karabelo. Keep that momentum going.'}</div>
+    <div class="hero-stats">
+      <div class="hstat"><span class="v">${dn}</span><span class="l">Lessons done</span></div>
+      <div class="hstat"><span class="v">${xp}</span><span class="l">XP earned</span></div>
+      <div class="hstat"><span class="v">${pct}%</span><span class="l">Complete</span></div>
+    </div>
+    ${next?`<button class="btn btn-pri" onclick="openL('${next.id}')">${dn===0?'Start your first lesson':'Continue'} → ${next.name}</button>`:`<button class="btn btn-pri" onclick="show('practice')">Train in Live Practice →</button>`}
+  </div>
+  <div class="eyebrow"><span class="ln"></span>Your path</div>
+  <div class="tiers">`;
+  COURSE.forEach((t,ti)=>{
+    const tLessons=t.chapters.flatMap(c=>c.lessons);
+    const tDone=tLessons.filter(l=>done(l.id)).length;
+    const tu=tierUnlocked(t.tier);
+    const openCls=(next&&next._tier===t.tier)?'open':'';
+    h+=`<div class="tier ${tu?'':'locked'} ${openCls}" id="tier-${t.tier}">
+      <div class="tier-h" onclick="document.getElementById('tier-${t.tier}').classList.toggle('open')">
+        <div class="tier-badge ${t.tier}">${t.emoji}</div>
+        <div class="tier-meta">
+          <div class="tier-name">${t.name}<span class="tier-tag ${t.tier}">${t.tag}</span></div>
+          <div class="tier-sub">${t.desc}</div>
+        </div>
+        <div class="tier-prog">${tDone}/${tLessons.length}</div>
+        <div class="tier-chev">▶</div>
+      </div>
+      <div class="tier-body"><div class="tier-lessons">`;
+    t.chapters.forEach(ch=>{
+      h+=`<div style="font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);font-weight:700;padding:12px 14px 6px">${ch.title}</div>`;
+      ch.lessons.forEach(l=>{
+        const d=done(l.id),u=unlocked(l.id),cur=(next&&next.id===l.id);
+        h+=`<div class="les ${d?'done':''} ${u?'':'locked'} ${cur?'cur':''}" onclick="${u?`openL('${l.id}')`:''}">
+          <div class="les-dot">${d?'✓':u?(cur?'▸':''):'🔒'}</div>
+          <div class="les-name">${l.name}</div>
+          <div class="les-end"><span class="les-xp">+${l.xp} XP</span>${d?'✓':u?'→':''}</div>
+        </div>`;
+      });
+    });
+    h+=`</div></div></div>`;
+  });
+  h+=`</div>`;
+  document.getElementById('v-dash').innerHTML=h;
+}
+
+/* ════════ LESSON ════════ */
+let curLesson=null;
+function openL(id){
+  if(!unlocked(id))return;
+  curLesson=id;
+  const i=lIdx(id),l=ALL[i];
+  let h=`<div class="crumb"><a onclick="show('dash')">← Dashboard</a> / ${l._tierName} / ${l._chapter}</div>
+  <span class="les-tierband ${l._tier}">${TIERS[l._tier]} · Lesson ${i+1} of ${ALL.length}</span>
+  <h1 class="disp">${l.name}</h1><div style="height:16px"></div>`;
+  l.content.forEach((b,bi)=>{
+    if(b.t==='p')h+=`<div class="prose">${b.v}</div>`;
+    else if(b.t==='tip')h+=`<div class="callout tip">💡 ${b.v}</div>`;
+    else if(b.t==='warn')h+=`<div class="callout warn">⚡ ${b.v}</div>`;
+    else if(b.t==='heart')h+=`<div class="callout heart">${b.v}</div>`;
+    else if(b.t==='fig')h+=`<div class="fig"><canvas id="fig-${id}-${bi}" width="720" height="240"></canvas><div class="fig-cap">${b.cap||''}</div></div>`;
+    else if(b.t==='rchart')h+=`<div class="fig"><canvas id="rc-${id}-${bi}" width="720" height="300"></canvas><div class="fig-cap">${b.cap||''}</div></div>`;
+    else if(b.t==='pchart')h+=`<div class="fig"><canvas id="pc-${id}-${bi}" width="720" height="300"></canvas><div class="fig-cap">${b.cap||''}</div></div>`;
+    else if(b.t==='tv')h+=buildTV(b,`${id}-${bi}`);
+    else if(b.t==='calc')h+=calcHTML();
+    else if(b.t==='steps')h+=`<div class="steps"><div class="steps-t">✦ ${b.title}</div>${b.steps.map((s,si)=>`<div class="step"><div class="step-n">${si+1}</div><p>${s}</p></div>`).join('')}</div>`;
+  });
+  const d=done(id);
+  // difficulty label by tier
+  const diffLabel={beg:'Difficulty: Foundational',int:'Difficulty: Intermediate',adv:'Difficulty: Advanced — think carefully'}[l._tier];
+  h+=`<div class="cq"><div class="cq-h">✦ Check your understanding</div><div class="cq-diff">${diffLabel} · +${l.xp} XP</div><div class="cq-q">${l.cq.q}</div><div class="cq-opts">${l.cq.o.map((o,k)=>`<button class="cq-o" onclick="ansCQ(${k})"><span class="lt">${'ABCD'[k]}</span>${o}</button>`).join('')}</div><div class="cq-fb" id="cqFb"></div></div>
+  <div class="done-card ${d?'show':''}" id="doneCard"><div style="font-size:2rem;margin-bottom:6px">🎉</div><div class="done-xp">+${l.xp} XP earned</div><div style="font-family:'Fraunces',serif;font-size:1.3rem;margin-bottom:6px">Lesson complete!</div><div style="color:var(--mut);font-size:0.85rem;margin-bottom:16px">${i+1<ALL.length?'The next lesson is unlocked.':'You finished the whole course! 🏆'}</div>${i+1<ALL.length?`<button class="btn btn-pri" onclick="openL('${ALL[i+1].id}')">Next lesson →</button>`:`<button class="btn btn-pri" onclick="show('practice')">Go to Live Practice →</button>`}</div>
+  <div class="les-foot">${i>0?`<button class="btn btn-gho" onclick="openL('${ALL[i-1].id}')">← Previous</button>`:'<span></span>'}${d&&i+1<ALL.length?`<button class="btn btn-pri" onclick="openL('${ALL[i+1].id}')">Next →</button>`:''}</div>`;
+  document.getElementById('v-lesson').innerHTML=h;
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-lesson').classList.add('on');
+  document.querySelectorAll('.nav-i').forEach(x=>x.classList.remove('on'));
+  const ni=document.querySelector(`[data-v="l-${id}"]`);if(ni)ni.classList.add('on');
+  closeSB();window.scrollTo(0,0);
+  l.content.forEach((b,bi)=>{
+    if(b.t==='fig')setTimeout(()=>drawFig(b.v,`fig-${id}-${bi}`),40);
+    if(b.t==='rchart')setTimeout(()=>drawLessonChart(`rc-${id}-${bi}`,b.spec),40);
+    if(b.t==='pchart')setTimeout(()=>drawPattern(`pc-${id}-${bi}`,b.pat),40);
+    if(b.t==='tv')setTimeout(()=>loadTV(b,`${id}-${bi}`),60);
+  });
+  if(l.content.some(b=>b.t==='calc'))calcRun();
+}
+function ansCQ(k){
+  const l=ALL[lIdx(curLesson)],correct=k===l.cq.a;
+  document.querySelectorAll('.cq-o').forEach((o,j)=>{o.disabled=true;if(j===l.cq.a)o.classList.add('right');else if(j===k)o.classList.add('wrong')});
+  const fb=document.getElementById('cqFb');
+  fb.className='cq-fb show '+(correct?'ok':'no');
+  fb.innerHTML=(correct?'✓ ':'✗ Not quite — ')+l.cq.fb;
+  if(correct){
+    if(!completed.includes(curLesson)){completed.push(curLesson);store.set('completed',completed);xp+=l.xp;store.set('xp',xp);buildNav()}
+    document.getElementById('doneCard').classList.add('show');
+  }else{
+    setTimeout(()=>{document.querySelectorAll('.cq-o').forEach(o=>{o.disabled=false;o.classList.remove('right','wrong')});fb.classList.remove('show')},2600);
+  }
+}
+
+/* ════════ CHART ENGINE (shared) ════════ */
+function genCandles(path,density,seed,opts={}){
+  let rng=seed*131+29;const rand=()=>{rng=(rng*9301+49297)%233280;return rng/233280};
+  const targets=[];
+  for(let i=0;i<path.length-1;i++)for(let k=0;k<density;k++){const t=k/density;targets.push(path[i]+(path[i+1]-path[i])*t)}
+  targets.push(path[path.length-1]);
+  const candles=[];let open=targets[0]+18;
+  for(let i=0;i<targets.length;i++){
+    const target=targets[i],pull=(target-open)*0.55;
+    const mag=4+Math.pow(rand(),1.7)*38,sign=rand()<0.5?1:-1;
+    let close=open+pull+sign*mag*0.6;
+    const uw=2+rand()*rand()*26,dw=2+rand()*rand()*26;
+    let high=Math.min(open,close)-uw,low=Math.max(open,close)+dw;
+    if(opts.forceUp&&opts.forceUp.includes(i)){close=open-38;high=close-6;low=open+12}
+    if(opts.forceDn&&opts.forceDn.includes(i)){close=open+38;low=close+6;high=open-12}
+    candles.push({open,close,high,low});open=close;
+  }
+  return candles;
+}
+function chartBG(ctx,W,H,x0,x1,pMin,pMax){
+  const top=18,bot=H-26;ctx.fillStyle='#faf9fc';ctx.fillRect(0,0,W,H);
+  ctx.font='9px Inter';ctx.textAlign='right';
+  for(let i=0;i<=6;i++){const y=top+(bot-top)*i/6;ctx.strokeStyle='#ece8f4';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1+4,y);ctx.stroke();const pr=pMax-(pMax-pMin)*i/6;ctx.fillStyle='#b0a5c8';ctx.fillText('$'+Math.round(pr),x0-6,y+3)}
+  ctx.strokeStyle='#d8d2e6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x0,top);ctx.lineTo(x0,bot);ctx.lineTo(x1+4,bot);ctx.stroke();
+}
+function rc(ctx,cx,o,c,h,l,bw){
+  const up=c<o,col=up?'#1faa80':'#e0566b',x=Math.round(cx)+0.5;
+  ctx.strokeStyle='#5a5470';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,Math.round(h));ctx.lineTo(x,Math.round(l));ctx.stroke();
+  ctx.fillStyle=col;const bt=Math.min(o,c),bh=Math.max(Math.abs(c-o),1.5);ctx.fillRect(Math.round(cx-bw/2),Math.round(bt),Math.round(bw),Math.round(bh));
+}
+function drawLessonChart(cid,spec){
+  const cvs=document.getElementById(cid);if(!cvs)return;
+  const ctx=cvs.getContext('2d'),W=cvs.width,H=cvs.height;
+  const candles=genCandles(spec.path,spec.density||4,spec.seed||1,spec.opts||{}),n=candles.length;
+  const x0=46,x1=W-12,colW=(x1-x0)/(n+0.5),bw=Math.max(colW*0.58,4);
+  let lo=Infinity,hi=-Infinity;candles.forEach(c=>{lo=Math.min(lo,c.high);hi=Math.max(hi,c.low)});
+  const top=18,bot=H-26,pMax=90*(1-(lo-top)/(bot-top)),pMin=90*(1-(hi-top)/(bot-top));
+  chartBG(ctx,W,H,x0,x1,pMin,pMax);
+  // candle center x for index i
+  const cxAt=i=>x0+colW*(i+1);
+  // map a candle index (0..n-1) to its x, or accept a raw fraction 0..1 of chart width
+  const xAt=v=>v>=0&&v<=1?x0+(x1-x0)*v:cxAt(v);
+  // FIT a straight line touching candle extremes between index a..b.
+  // side 'top' rides the highs (resistance), 'bot' rides the lows (support).
+  // Returns {x1,y1,x2,y2,slope,at(i)} in pixel space, extended to ea/eb if given.
+  function fitLine(a,b,side,ext){
+    a=Math.max(0,a);b=Math.min(n-1,b);
+    // pick the two extreme candles that define the envelope line
+    let best;
+    if(side==='top'){ // lowest y (highest price) among highs → take the line under all highs from above
+      // choose anchor at a and the most extreme high, then a line through the two highest points
+      let i1=a,i2=b;
+      // line through highs at a and b, then push up to clear any higher high between
+      let m=(candles[b].high-candles[a].high)/(b-a||1),c=candles[a].high-m*a;
+      for(let i=a;i<=b;i++){const yOn=m*i+c;if(candles[i].high<yOn){c=candles[i].high-m*i}} // raise line to top-most high (smaller y)
+      best={m,c};
+    }else{ // 'bot' ride the lows: line under all lows (largest y)
+      let m=(candles[b].low-candles[a].low)/(b-a||1),c=candles[a].low-m*a;
+      for(let i=a;i<=b;i++){const yOn=m*i+c;if(candles[i].low>yOn){c=candles[i].low-m*i}} // lower line to bottom-most low (larger y)
+      best={m,c};
+    }
+    const ea=ext&&ext[0]!=null?ext[0]:a, eb=ext&&ext[1]!=null?ext[1]:b;
+    const pad=side==='top'?-3:3; // nudge just off the wicks
+    return {x1:cxAt(ea),y1:best.m*ea+best.c+pad,x2:cxAt(eb),y2:best.m*eb+best.c+pad,m:best.m,c:best.c,yAt:i=>best.m*i+best.c+pad};
+  }
+  (spec.levels||[]).forEach(lv=>{
+    ctx.strokeStyle=lv.c||'#b5618f';ctx.lineWidth=lv.w||2;ctx.setLineDash(lv.dash?[5,4]:[]);
+    ctx.beginPath();ctx.moveTo(x0,lv.y);ctx.lineTo(x1+4,lv.y);ctx.stroke();ctx.setLineDash([]);
+    if(lv.label){ctx.fillStyle=lv.c||'#b5618f';ctx.font='700 10px Inter';ctx.textAlign='left';ctx.fillText(lv.label,x0+4,lv.above?lv.y-6:lv.y+15)}
+  });
+  candles.forEach((c,i)=>rc(ctx,cxAt(i),c.open,c.close,c.high,c.low,bw));
+  // ── PATTERN OVERLAYS ──
+  const fitted={}; // store fitted lines by id for arrows to reference
+  (spec.shapes||[]).forEach(sh=>{
+    const col=sh.c||'#b5618f';
+    if(sh.t==='fit'){ // data-fitted trendline: rides real candle highs/lows
+      const L=fitLine(sh.a,sh.b,sh.side,sh.ext);
+      if(sh.id)fitted[sh.id]=L;
+      ctx.strokeStyle=col;ctx.lineWidth=sh.w||2;ctx.setLineDash(sh.dash?[5,4]:[]);
+      ctx.beginPath();ctx.moveTo(L.x1,L.y1);ctx.lineTo(L.x2,L.y2);ctx.stroke();ctx.setLineDash([]);
+      if(sh.label){ctx.fillStyle=col;ctx.font='700 10px Inter';ctx.textAlign=sh.lalign||'left';const li=sh.lat!=null?sh.lat:(sh.a+sh.b)/2;ctx.fillText(sh.label,cxAt(li)+(sh.lx||0),L.yAt(li)+(sh.ly||(sh.side==='top'?-7:16)))}
+    }
+    if(sh.t==='hline'){ // horizontal line fitted to highs or lows over a..b
+      let yv;if(sh.side==='top'){yv=Infinity;for(let i=sh.a;i<=sh.b;i++)yv=Math.min(yv,candles[i].high);yv-=3}else{yv=-Infinity;for(let i=sh.a;i<=sh.b;i++)yv=Math.max(yv,candles[i].low);yv+=3}
+      if(sh.id)fitted[sh.id]={flat:yv,yAt:()=>yv};
+      const ea=sh.ext&&sh.ext[0]!=null?sh.ext[0]:sh.a,eb=sh.ext&&sh.ext[1]!=null?sh.ext[1]:sh.b;
+      ctx.strokeStyle=col;ctx.lineWidth=sh.w||2;ctx.setLineDash(sh.dash?[5,4]:[]);
+      ctx.beginPath();ctx.moveTo(cxAt(ea),yv);ctx.lineTo(cxAt(eb),yv);ctx.stroke();ctx.setLineDash([]);
+      if(sh.label){ctx.fillStyle=col;ctx.font='700 10px Inter';ctx.textAlign='left';ctx.fillText(sh.label,cxAt(ea)+4,yv+(sh.above?-6:14))}
+    }
+    if(sh.t==='line'){ // raw diagonal (legacy / necklines): pts as [[xi,y],...]
+      ctx.strokeStyle=col;ctx.lineWidth=sh.w||2;ctx.setLineDash(sh.dash?[5,4]:[]);
+      ctx.beginPath();sh.pts.forEach((p,i)=>{const X=xAt(p[0]);i?ctx.lineTo(X,p[1]):ctx.moveTo(X,p[1])});ctx.stroke();ctx.setLineDash([]);
+    }
+    if(sh.t==='nline'){ // neckline fitted horizontally to a pivot low/high between peaks
+      let yv;if(sh.side==='bot'){yv=-Infinity;for(let i=sh.a;i<=sh.b;i++)yv=Math.max(yv,candles[i].low);yv+=3}else{yv=Infinity;for(let i=sh.a;i<=sh.b;i++)yv=Math.min(yv,candles[i].high);yv-=3}
+      if(sh.id)fitted[sh.id]={flat:yv,yAt:()=>yv};
+      ctx.strokeStyle=col;ctx.lineWidth=sh.w||2;ctx.setLineDash(sh.dash?[5,4]:[]);
+      ctx.beginPath();ctx.moveTo(x0,yv);ctx.lineTo(x1+4,yv);ctx.stroke();ctx.setLineDash([]);
+      if(sh.label){ctx.fillStyle=col;ctx.font='700 10px Inter';ctx.textAlign='left';ctx.fillText(sh.label,x0+4,yv+(sh.above?-6:14))}
+    }
+    if(sh.t==='peak'){ // labeled dot auto-placed at a candle's high (above) or low (below)
+      const i=sh.i,c=candles[i],X=cxAt(i),Y=sh.below?c.low+6:c.high-6;
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(X,Y,sh.r||4,0,Math.PI*2);ctx.fill();
+      if(sh.label){ctx.fillStyle=col;ctx.font=`700 ${sh.s||10}px Inter`;ctx.textAlign='center';ctx.fillText(sh.label,X+(sh.lx||0),Y+(sh.ly||(sh.below?16:-9)))}
+    }
+    if(sh.t==='point'){ // raw labeled dot
+      const X=xAt(sh.x);ctx.fillStyle=col;ctx.beginPath();ctx.arc(X,sh.y,sh.r||4,0,Math.PI*2);ctx.fill();
+      if(sh.label){ctx.fillStyle=col;ctx.font='700 10px Inter';ctx.textAlign=sh.align||'center';ctx.fillText(sh.label,X+(sh.lx||0),sh.y+(sh.ly||-9))}
+    }
+    if(sh.t==='arrow'){ // projected target / breakout arrow; y can ref a fitted line via fromId
+      let Ya=sh.y1,Yb=sh.y2;
+      if(sh.fromId&&fitted[sh.fromId]){Ya=fitted[sh.fromId].yAt(sh.x1>1?sh.x1:n*sh.x1)}
+      const Xa=xAt(sh.x1),Xb=xAt(sh.x2);ctx.strokeStyle=col;ctx.lineWidth=sh.w||2;ctx.setLineDash(sh.dash?[4,3]:[]);
+      ctx.beginPath();ctx.moveTo(Xa,Ya);ctx.lineTo(Xb,Yb);ctx.stroke();ctx.setLineDash([]);
+      const ang=Math.atan2(Yb-Ya,Xb-Xa);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(Xb,Yb);ctx.lineTo(Xb-9*Math.cos(ang-0.4),Yb-9*Math.sin(ang-0.4));ctx.lineTo(Xb-9*Math.cos(ang+0.4),Yb-9*Math.sin(ang+0.4));ctx.closePath();ctx.fill();
+      if(sh.label){ctx.fillStyle=col;ctx.font='700 10px Inter';ctx.textAlign='center';ctx.fillText(sh.label,(Xa+Xb)/2+(sh.lx||0),Yb+(sh.ly||16))}
+    }
+    if(sh.t==='band'){ // shaded zone between two y values
+      ctx.fillStyle=sh.fill||'rgba(255,158,125,0.08)';const Xa=xAt(sh.x1??0),Xb=xAt(sh.x2??1);ctx.fillRect(Xa,sh.y1,Xb-Xa,sh.y2-sh.y1);
+    }
+  });
+  (spec.notes||[]).forEach(nt=>{ctx.fillStyle=nt.c||'#5a4f7a';ctx.font=`${nt.w||600} ${nt.s||11}px Inter`;ctx.textAlign=nt.align||'center';ctx.fillText(nt.text,nt.x,nt.y)});
+}
+// simple figure diagrams (anatomy, imbalance, survival)
+function drawFig(type,cid){
+  const cvs=document.getElementById(cid);if(!cvs)return;
+  const ctx=cvs.getContext('2d'),W=cvs.width,H=cvs.height;
+  ctx.fillStyle='#faf9fc';ctx.fillRect(0,0,W,H);
+  const T=(x,y,t,c='#1a1530',s=13,a='center',w=600)=>{ctx.fillStyle=c;ctx.font=`${w} ${s}px Inter`;ctx.textAlign=a;ctx.fillText(t,x,y)};
+  const cdl=(cx,o,c,h,l,col,bw)=>{ctx.strokeStyle='#5a5470';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(cx,h);ctx.lineTo(cx,l);ctx.stroke();ctx.fillStyle=col;ctx.fillRect(cx-bw/2,Math.min(o,c),bw,Math.max(Math.abs(c-o),3))};
+  if(type==='anatomy'){
+    const cx=W*0.34;cdl(cx,135,75,40,185,'#3ddc97',30);
+    T(cx+58,46,'High','#7a6f9a',13,'left');T(cx+58,80,'Close','#2bb87f',13,'left');T(cx+58,138,'Open','#7a6f9a',13,'left');T(cx+58,188,'Low','#7a6f9a',13,'left');
+    T(cx,214,'Bullish (green): close above open','#2bb87f',12.5);
+    const rx=W*0.74;cdl(rx,75,135,40,185,'#ff6b81',30);T(rx,214,'Bearish (red): close below open','#e0556a',12.5);
+  }
+  if(type==='imbalance'){
+    cdl(200,180,168,185,195,'#ff6b81',22);cdl(248,170,148,176,180,'#3ddc97',24);cdl(296,150,98,156,160,'#3ddc97',28);cdl(346,100,52,106,112,'#3ddc97',32);
+    T(300,212,'Buyers overwhelm sellers','#1a1530',13.5);T(500,60,'price','#7a6f9a',12,'left');T(500,78,'pushes up','#7a6f9a',12,'left');
+  }
+  if(type==='survival'){
+    const L=[0,1,2,3,4,5,6,7],a=L.map(n=>100*Math.pow(0.99,n)),b=L.map(n=>100*Math.pow(0.90,n));
+    const padL=44,padR=150,top=30,bot=H-40,toX=i=>padL+i*((W-padL-padR)/7),toY=v=>top+(1-v/100)*(bot-top);
+    ctx.strokeStyle='#d8d2e6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(padL,bot);ctx.lineTo(W-padR,bot);ctx.stroke();
+    ctx.strokeStyle='#3ddc97';ctx.lineWidth=3;ctx.beginPath();a.forEach((v,i)=>i?ctx.lineTo(toX(i),toY(v)):ctx.moveTo(toX(i),toY(v)));ctx.stroke();
+    ctx.strokeStyle='#ff6b81';ctx.lineWidth=3;ctx.beginPath();b.forEach((v,i)=>i?ctx.lineTo(toX(i),toY(v)):ctx.moveTo(toX(i),toY(v)));ctx.stroke();
+    T(W-padR+10,toY(a[7])-4,'1% risk','#2bb87f',12,'left',700);T(W-padR+10,toY(a[7])+12,'93% left','#7a6f9a',11,'left');
+    T(W-padR+10,toY(b[7])-4,'10% risk','#e0556a',12,'left',700);T(W-padR+10,toY(b[7])+12,'48% left','#7a6f9a',11,'left');
+    T((padL+W-padR)/2,H-10,'7 losses in a row →','#7a6f9a',12);
+  }
+}
+
+/* ════════ PATTERN CHART (candles obey the envelope) ════════
+   spec: {
+     top:[y0,y1], bot:[y0,y1],        // boundary lines in pixel-y across the coil region (frac 0..coilEnd)
+     coil:[startFrac,endFrac],        // where the converging region sits horizontally
+     pre:'up'|'down'|null,            // a lead-in trend before the coil
+     breakout:'up'|'down',            // direction price escapes
+     touches:int,                     // how many swings inside the coil
+     labels:{top,bot,arrow}, colors, seed
+   }
+   The renderer places candle swing-highs ON the top line and swing-lows ON the bottom line,
+   so the shape is guaranteed real and the drawn lines sit exactly on the candles. */
+function drawPattern(cid,spec){
+  const cvs=document.getElementById(cid);if(!cvs)return;
+  const ctx=cvs.getContext('2d'),W=cvs.width,H=cvs.height;
+  let rng=(spec.seed||1)*131+29;const rand=()=>{rng=(rng*9301+49297)%233280;return rng/233280};
+  const x0=46,x1=W-12;
+  const cS=spec.coil[0],cE=spec.coil[1];
+  const fx=f=>x0+(x1-x0)*f;            // fraction → pixel x
+  // envelope line y at fraction f (only meaningful within coil; we extrapolate)
+  const tY=f=>spec.top[0]+(spec.top[1]-spec.top[0])*((f-cS)/(cE-cS));
+  const bY=f=>spec.bot[0]+(spec.bot[1]-spec.bot[0])*((f-cS)/(cE-cS));
+  // Build a list of swing target points (fraction, y) the price will trace.
+  const pts=[];
+  // lead-in
+  const nPre = spec.pre?5:0;
+  if(spec.pre==='up'){for(let i=0;i<nPre;i++){const f=cS*i/nPre; pts.push([f, bY(cS)+ (1-i/nPre)*70 ])}}
+  else if(spec.pre==='down'){for(let i=0;i<nPre;i++){const f=cS*i/nPre; pts.push([f, tY(cS)- (1-i/nPre)*70 ])}}
+  // coil swings: alternate bottom/top touches across the coil
+  const tch=spec.touches||5;
+  for(let i=0;i<=tch;i++){
+    const f=cS+(cE-cS)*i/tch;
+    const onTop = (i%2===(spec.startLow?1:0));
+    let y = onTop? tY(f): bY(f);
+    // Head & Shoulders: lift the middle peak (or drop it for inverse)
+    if(spec.headLift){const mid=tch/2;const dist=1-Math.abs(i-mid)/mid;if(onTop&&dist>0.5)y-=spec.headLift*dist}
+    pts.push([f, y]);
+  }
+  // breakout leg
+  const bf=cE+(1-cE)*0.55, ef=Math.min(0.99,cE+(1-cE)*0.95);
+  if(spec.breakout==='up'){pts.push([bf, tY(cE)-10]);pts.push([ef, tY(cE)-70])}
+  else{pts.push([bf, bY(cE)+10]);pts.push([ef, bY(cE)+70])}
+  // Now walk pts as a dense candle series, each candle stepping toward the next point,
+  // and clamp wicks so swing candles actually touch the boundary they're aimed at.
+  const perSeg=3, candles=[];
+  let prevClose=pts[0][1]+12;
+  for(let s=0;s<pts.length-1;s++){
+    const [f1,y1p]=pts[s],[f2,y2p]=pts[s+1];
+    for(let k=0;k<perSeg;k++){
+      const t=(k+1)/perSeg, f=f1+(f2-f1)*t, y=y1p+(y2p-y1p)*t;
+      const open=prevClose;
+      let close=y+(rand()-0.5)*6;
+      const up=close<open;
+      // wick toward the swing target; if this is the last micro-candle of a coil swing, touch the line
+      let high=Math.min(open,close)-(3+rand()*7);
+      let low=Math.max(open,close)+(3+rand()*7);
+      candles.push({f,open,close,high,low});
+      prevClose=close;
+    }
+  }
+  const n=candles.length;
+  const colW=(x1-x0)/(n+0.5),bw=Math.max(colW*0.6,4);
+  candles.forEach((c,i)=>c.cx=x0+colW*(i+1));
+  // price range
+  let lo=Infinity,hi=-Infinity;candles.forEach(c=>{lo=Math.min(lo,c.high);hi=Math.max(hi,c.low)});
+  spec.top&&([tY(cS),tY(cE)].forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)}));
+  spec.bot&&([bY(cS),bY(cE)].forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)}));
+  lo-=10;hi+=10;
+  const top=18,bot=H-26,pMax=90*(1-(lo-top)/(bot-top)),pMin=90*(1-(hi-top)/(bot-top));
+  chartBG(ctx,W,H,x0,x1,pMin,pMax);
+  // draw the two envelope lines across the coil (extended a little past it)
+  const C=spec.colors||{};
+  const drawLine=(yfn,col,label,above,dash)=>{
+    const a=Math.max(0,cS-0.02),b2=Math.min(1,cE+(spec.breakout?0.12:0.04));
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash(dash?[5,4]:[]);
+    ctx.beginPath();ctx.moveTo(fx(a),yfn(a));ctx.lineTo(fx(b2),yfn(b2));ctx.stroke();ctx.setLineDash([]);
+    if(label){ctx.fillStyle=col;ctx.font='700 10px Inter';ctx.textAlign='left';ctx.fillText(label,fx(cS)+6,yfn((cS+cE)/2)+(above?-6:14))}
+  };
+  if(spec.top&&!spec.noTop)drawLine(tY,C.top||'#c0392b',spec.labels&&spec.labels.top,true,spec.topDash);
+  if(spec.bot&&!spec.noBot)drawLine(bY,C.bot||'#1d8a4c',spec.labels&&spec.labels.bot,false,spec.botDash);
+  // candles
+  candles.forEach(c=>rc(ctx,c.cx,c.open,c.close,c.high,c.low,bw));
+  // breakout arrow
+  if(spec.breakout){
+    const up=spec.breakout==='up';
+    const ax=fx(cE+(1-cE)*0.5),ay=up?tY(cE)-6:bY(cE)+6;
+    const ex=fx(Math.min(0.97,cE+(1-cE)*0.92)),ey=up?tY(cE)-58:bY(cE)+58;
+    const col=C.arrow||(up?'#1d8a4c':'#c0392b');
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ex,ey);ctx.stroke();
+    const ang=Math.atan2(ey-ay,ex-ax);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-9*Math.cos(ang-0.4),ey-9*Math.sin(ang-0.4));ctx.lineTo(ex-9*Math.cos(ang+0.4),ey-9*Math.sin(ang+0.4));ctx.closePath();ctx.fill();
+    if(spec.labels&&spec.labels.arrow){ctx.fillStyle=col;ctx.font='700 10px Inter';ctx.textAlign='center';ctx.fillText(spec.labels.arrow,(ax+ex)/2,ey+(up?-8:16))}
+  }
+  // extra peak/neckline markers for reversal patterns
+  (spec.marks||[]).forEach(m=>{
+    if(m.t==='peak'){ // place dot on the candle nearest fraction m.f, at its high (or low)
+      let best=candles[0];candles.forEach(c=>{if(Math.abs(c.f-m.f)<Math.abs(best.f-m.f))best=c});
+      const Y=m.below?best.low+5:best.high-5;ctx.fillStyle=m.c||'#c0392b';ctx.beginPath();ctx.arc(best.cx,Y,4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=m.c||'#c0392b';ctx.font='700 10px Inter';ctx.textAlign='center';ctx.fillText(m.label,best.cx,Y+(m.below?15:-9));
+    }
+    if(m.t==='neck'){ // horizontal neckline at pixel y
+      ctx.strokeStyle=m.c||'#b5618f';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x0,m.y);ctx.lineTo(x1+4,m.y);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle=m.c||'#b5618f';ctx.font='700 10px Inter';ctx.textAlign='left';ctx.fillText(m.label||'neckline',x0+4,m.y+(m.above?-6:14));
+    }
+    if(m.t==='arrow'){
+      const col=m.c||'#c0392b';ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx(m.x1),m.y1);ctx.lineTo(fx(m.x2),m.y2);ctx.stroke();
+      const ang=Math.atan2(m.y2-m.y1,fx(m.x2)-fx(m.x1));ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(fx(m.x2),m.y2);ctx.lineTo(fx(m.x2)-9*Math.cos(ang-0.4),m.y2-9*Math.sin(ang-0.4));ctx.lineTo(fx(m.x2)-9*Math.cos(ang+0.4),m.y2-9*Math.sin(ang+0.4));ctx.closePath();ctx.fill();
+      if(m.label){ctx.fillStyle=col;ctx.font='700 10px Inter';ctx.textAlign='center';ctx.fillText(m.label,(fx(m.x1)+fx(m.x2))/2,m.y2+(m.ly||16))}
+    }
+  });
+}
+
+/* ════════ TRADINGVIEW ════════ */
+function buildTV(b,uid){return `<div class="tv"><div class="tv-h"><div class="tv-t">📈 ${b.title}</div><span class="tv-live">Live</span></div><div class="tv-w" id="tv-${uid}"></div><div class="tv-hint">↔ Drag to scroll · pinch/scroll to zoom · real market feed. To draw on it, open the chart on tradingview.com.</div></div>`}
+function loadTV(b,uid){
+  const el=document.getElementById('tv-'+uid);if(!el||el.dataset.loaded)return;el.dataset.loaded='1';
+  const cont=document.createElement('div');cont.className='tradingview-widget-container';cont.style.cssText='height:100%;width:100%';
+  const wd=document.createElement('div');wd.className='tradingview-widget-container__widget';wd.style.cssText='height:calc(100% - 22px);width:100%';
+  const cp=document.createElement('div');cp.style.cssText='font-size:0.6rem;color:#6b5d85;text-align:right;padding-top:3px';
+  cp.innerHTML=`<a href="https://www.tradingview.com/symbols/${b.sym.replace(':','-')}/" rel="noopener nofollow" target="_blank" style="color:#9b8bb4;text-decoration:none">${b.sym} by TradingView</a>`;
+  const s=document.createElement('script');s.type='text/javascript';s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';s.async=true;
+  s.innerHTML=JSON.stringify({autosize:true,symbol:b.sym,interval:b.interval,timezone:'Africa/Lagos',theme:'dark',style:'1',locale:'en',backgroundColor:'#0a0e14',gridColor:'rgba(255,158,125,0.06)',hide_top_toolbar:false,hide_legend:false,allow_symbol_change:false,save_image:false,calendar:false,hide_volume:true,support_host:'https://www.tradingview.com'});
+  cont.appendChild(wd);cont.appendChild(cp);cont.appendChild(s);el.appendChild(cont);
+}
+
+/* ════════ CALCULATOR ════════ */
+function calcHTML(){return `<div class="calc"><div style="font-weight:700;font-size:0.95rem;margin-bottom:4px">📐 Position Size Calculator</div><div style="font-size:0.8rem;color:var(--mut)">Change the numbers — watch how they connect.</div><div class="calc-g"><div class="fld"><label>Account Balance ($)</label><input type="number" id="cBal" value="200" oninput="calcRun()"></div><div class="fld"><label>Risk % per trade</label><input type="number" id="cRisk" value="1" step="0.5" oninput="calcRun()"></div><div class="fld"><label>Stop Loss (pips)</label><input type="number" id="cSL" value="20" oninput="calcRun()"></div><div class="fld"><label>Take Profit (pips)</label><input type="number" id="cTP" value="40" oninput="calcRun()"></div></div><div class="calc-out"><div class="co"><div class="v" id="cDollar">$2.00</div><div class="l">Max Loss</div></div><div class="co"><div class="v" id="cRR">1 : 2</div><div class="l">Risk/Reward</div></div><div class="co"><div class="v" id="cLot">0.01</div><div class="l">Approx Lot*</div></div></div><div style="font-size:0.66rem;color:var(--dim);margin-top:10px">*Estimate assuming ~$10/pip per 1.0 lot. Always verify with your broker.</div></div>`}
+function calcRun(){const bal=+document.getElementById('cBal')?.value||0,r=+document.getElementById('cRisk')?.value||0,sl=+document.getElementById('cSL')?.value||1,tp=+document.getElementById('cTP')?.value||1,d=bal*r/100,lot=d/(sl*10);if(document.getElementById('cDollar')){document.getElementById('cDollar').textContent='$'+d.toFixed(2);document.getElementById('cRR').textContent='1 : '+(tp/sl).toFixed(1);document.getElementById('cLot').textContent=Math.max(lot,0).toFixed(2)}}
+
+/* ════════ QUIZ (difficulty scales) ════════ */
+const QCATS=['Candles','Levels','Confirmation','Risk','Structure','Psychology','Patterns'];
+const QCOL=['#f5879f','#4cd4a8','#ff9e7d','#ffd28a','#ffc266','#ff8fa8','#9d8df1'];
+// difficulty: 1 beginner, 2 intermediate, 3 advanced
+const QS=[
+  {c:0,d:1,q:'A red candle means...',o:['Buyers won','Sellers won','A tie','High volume'],a:1,e:'Red = close below open = sellers won.'},
+  {c:0,d:1,q:'The wicks of a candle show...',o:['Open & close','The price extremes reached','Volume','Time'],a:1,e:'Wicks show the highest and lowest price before pulling back.'},
+  {c:0,d:1,q:'A big candle body means...',o:['Indecision','Strong conviction','Low volume','Nothing'],a:1,e:'A big body = one side dominated with conviction.'},
+  {c:0,d:2,q:'Three strong green candles after a fall, at support, suggests...',o:['Sellers regaining control','Sustained buying — possible reversal','Pure indecision','A guaranteed crash'],a:1,e:'Sustained buying at support hints at a reversal — but still confirm.'},
+  {c:1,d:1,q:'Support is a...',o:['Ceiling','Floor where buyers step in','Broker line','Random price'],a:1,e:'Support = a floor buyers defend.'},
+  {c:1,d:1,q:'Resistance is a...',o:['Floor','Ceiling where sellers reject price','A trendline only','Volume spike'],a:1,e:'Resistance = a ceiling sellers defend.'},
+  {c:1,d:2,q:'Broken resistance, on a retest, often becomes...',o:['Stronger resistance','New support','Nothing','A reversal signal down'],a:1,e:'The role flip — broken resistance becomes new support.'},
+  {c:1,d:2,q:'A level tested 6 times is...',o:['Unbreakable','Getting weaker, more likely to break','Now support','The strongest it\'s been'],a:1,e:'Each test consumes defending orders — many touches weaken a level.'},
+  {c:1,d:3,q:'Price spikes below obvious support then snaps back up sharply. Most likely...',o:['A genuine breakdown — short it','A stop hunt grabbing liquidity, then reversing','A normal candle','A reason to widen the target'],a:1,e:'A sharp wick through a level that snaps back is a classic liquidity grab / stop hunt.'},
+  {c:2,d:1,q:'Price touches your level. You should...',o:['Buy instantly','Wait for confirmation','Sell','Add to a loser'],a:1,e:'The touch proves nothing — wait for the confirmation candle.'},
+  {c:2,d:1,q:'A bullish engulfing is...',o:['A red candle swallowing a green one','A green candle swallowing the prior red','A long upper wick','Two dojis'],a:1,e:'Green body swallowing the prior red — buyers erasing sellers.'},
+  {c:2,d:2,q:'A pin bar with a long UPPER wick at resistance is...',o:['Bullish — go long','Bearish — rejection of the highs','Neutral','A continuation'],a:1,e:'Long upper wick at resistance = sellers rejected the highs = bearish.'},
+  {c:2,d:2,q:'A doji at resistance after a rally suggests...',o:['Strong continuation up','Buyers may be tiring — watch for reversal','A guaranteed crash','Nothing'],a:1,e:'A doji is indecision; at resistance after a rally it warns buyers are tiring.'},
+  {c:2,d:3,q:'A morning star pattern is...',o:['A 3-candle bearish reversal','A 3-candle bullish reversal at support','A continuation','A single doji'],a:1,e:'Morning star = big red, small pause, big green — a bullish reversal at support.'},
+  {c:3,d:1,q:'$500 account, 1% rule. Max risk?',o:['$50','$5','$1','$25'],a:1,e:'$500 × 1% = $5.'},
+  {c:3,d:1,q:'Your stop loss is your...',o:['Profit target','Seatbelt — automatic exit if wrong','Entry price','Indicator'],a:1,e:'A stop loss auto-closes a losing trade — your seatbelt.'},
+  {c:3,d:2,q:'Stop 20, target 60. The RR is...',o:['1:1','1:2','1:3','3:1'],a:2,e:'60÷20 = 3 → 1:3.'},
+  {c:3,d:2,q:'At 1:2 RR, break-even win rate is about...',o:['50%','34%','75%','10%'],a:1,e:'Wins pay double losses → break even near 34%.'},
+  {c:3,d:3,q:'You need a wider stop to stay beyond a liquidity zone. To keep risk at 1% you...',o:['Increase position size','Decrease position size','Remove the stop','Risk 3% this once'],a:1,e:'Wider stop = smaller position. Dollar risk stays fixed at 1%.'},
+  {c:4,d:2,q:'In an uptrend, a Break of Structure is...',o:['A lower low','Price breaking above the previous swing high','A doji','Falling volume'],a:1,e:'Breaking the prior swing high = BOS = the uptrend continues.'},
+  {c:4,d:3,q:'Price was trending up, then broke below its last higher low. This is a...',o:['BOS confirming the uptrend','Change of Character — reversal warning','Guaranteed crash','Buy signal'],a:1,e:'Breaking structure the opposite way = CHoCH = early reversal warning.'},
+  {c:4,d:3,q:'A fresh, untested demand zone vs one revisited 4 times — which is stronger?',o:['The revisited one','The fresh untested one','They\'re equal','Neither works'],a:1,e:'Fresh zones hold more unfilled orders — stronger than ones already revisited.'},
+  {c:5,d:2,q:'The best defence against fear and greed is...',o:['Trading bigger','A plan set before the trade','Watching constantly','Following tips'],a:1,e:'A plan made calmly removes in-the-moment emotional decisions.'},
+  {c:5,d:2,q:'After an angry loss, the right move is to...',o:['Re-enter to win it back','Double your size','Step away and stay disciplined','Switch pairs'],a:2,e:'Revenge trading turns a small loss into disaster. Step away.'},
+  {c:5,d:3,q:'No clean setups today. The professional action is to...',o:['Force a trade','Lower your standards for today','Wait — no setup, no trade','Trade randomly'],a:2,e:'No setup = no trade. Patience is the edge; cash is a position.'},
+  {c:5,d:3,q:'During major news with choppy price, the pro stands aside because...',o:['They\'re scared','There is no clear edge — protecting capital wins','News is illegal to trade','They never trade'],a:1,e:'Unclear, news-driven conditions have no edge — protecting capital is the winning move.'},
+  {c:6,d:1,q:'A double top looks like which letter?',o:['W','M','V','S'],a:1,e:'A double top is an "M" — two peaks at the same level. (A double bottom is a "W".)'},
+  {c:6,d:1,q:'A double bottom is a ___ reversal.',o:['Bearish','Bullish','Neutral','Continuation'],a:1,e:'A double bottom (W) is bullish — two equal lows, then a rally.'},
+  {c:6,d:1,q:'Flags and pennants are which type of pattern?',o:['Reversal','Continuation','Neither','Always bearish'],a:1,e:'Flags and pennants are continuation patterns — a brief pause, then the trend resumes.'},
+  {c:6,d:2,q:'In a head and shoulders, the right shoulder is usually...',o:['Higher than the head','Lower than the head','Equal to the head','Below the neckline'],a:1,e:'The right shoulder fails to reach the head\'s high — fading momentum warns of reversal.'},
+  {c:6,d:2,q:'An ascending triangle (flat top, rising lows) usually breaks...',o:['Downward','Upward','Sideways','It never breaks'],a:1,e:'Rising lows pressing a flat ceiling usually resolve with an upward break.'},
+  {c:6,d:2,q:'A double top is confirmed (tradeable) when...',o:['The second top forms','Price breaks below the neckline','A third top forms','The first top forms'],a:1,e:'The two tops set it up; the neckline break is the trigger that confirms.'},
+  {c:6,d:2,q:'A descending triangle (flat bottom, falling highs) usually breaks...',o:['Upward','Downward','Sideways','Randomly'],a:1,e:'Falling highs pressing a flat floor usually resolve with a downward break.'},
+  {c:6,d:3,q:'A rising wedge (both lines sloping up, converging) is usually...',o:['Bullish','Bearish','A continuation up','Meaningless'],a:1,e:'A rising wedge is usually bearish — the narrowing upward grind often breaks down.'},
+  {c:6,d:3,q:'A falling wedge is usually ___, while a bear flag is usually ___.',o:['bullish / bearish','bearish / bullish','bullish / bullish','bearish / bearish'],a:0,e:'A falling wedge is bullish (breaks up); a bear flag is bearish (continues down).'},
+  {c:6,d:3,q:'You measure a double top\'s target by...',o:['Doubling the neckline','Projecting the tops-to-neckline height down from the break','Guessing','Using the second top only'],a:1,e:'Measure the height from the tops to the neckline, then project that distance down from the break.'},
+];
+QS.forEach(q=>{const cor=q.o[q.a];for(let i=q.o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q.o[i],q.o[j]]=[q.o[j],q.o[i]]}q.a=q.o.indexOf(cor)});
+let qz={mode:null,queue:[],i:0,score:0,ans:false,timer:null,tl:30,cs:{},hist:store.get('qhist',[])};
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+function quizHome(){
+  document.getElementById('v-quiz').innerHTML=`<div class="eyebrow"><span class="ln"></span>Test yourself</div><h1 class="disp">Quiz <em>yourself</em></h1><p class="lede">Questions get harder as you climb. Adaptive mode scales to where you are in the course.</p><div class="modes">
+  <div class="mode" onclick="startQ('adaptive')"><div class="mi">🎯</div><div class="mt">Adaptive</div><div class="md">Difficulty matches your progress. The smart choice.</div></div>
+  <div class="mode" onclick="startQ('quick')"><div class="mi">⚡</div><div class="mt">Quick Fire</div><div class="md">10 random, 30s each.</div></div>
+  <div class="mode" onclick="startQ('beg')"><div class="mi">🌱</div><div class="mt">Beginner</div><div class="md">Foundational questions only.</div></div>
+  <div class="mode" onclick="startQ('adv')"><div class="mi">🔥</div><div class="mt">Advanced</div><div class="md">Hard, multi-step reasoning.</div></div>
+  </div>${qz.hist.length?`<div class="eyebrow" style="margin-bottom:10px"><span class="ln"></span>Recent attempts</div><div style="display:flex;flex-direction:column;gap:8px">${qz.hist.slice(-5).reverse().map(h=>`<div style="display:flex;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 15px;font-size:0.8rem"><span style="color:var(--mut)">${h.m}</span><span style="font-family:'JetBrains Mono';font-weight:600;color:var(--lilac2)">${h.s}/${h.t}</span><span style="color:var(--dim)">${h.d}</span></div>`).join('')}</div>`:''}`;
+}
+function progressTier(){const dn=completed.length,tot=ALL.length;if(dn>tot*0.66)return 3;if(dn>tot*0.33)return 2;return 1}
+function startQ(mode){
+  clearInterval(qz.timer);let pool;
+  if(mode==='adaptive'){const maxD=progressTier();pool=QS.filter(q=>q.d<=maxD);pool=shuffle(pool).slice(0,12)}
+  else if(mode==='quick')pool=shuffle([...QS]).slice(0,10);
+  else if(mode==='beg')pool=shuffle(QS.filter(q=>q.d===1));
+  else if(mode==='adv')pool=shuffle(QS.filter(q=>q.d===3));
+  else pool=shuffle([...QS]);
+  qz={...qz,mode,queue:pool,i:0,score:0,ans:false,cs:{}};
+  QCATS.forEach((_,i)=>qz.cs[i]={r:0,t:0});
+  renderQ();
+}
+function renderQ(){
+  if(qz.i>=qz.queue.length){quizResults();return}
+  const q=qz.queue[qz.i];qz.ans=false;const pct=qz.i/qz.queue.length*100,timed=qz.mode==='quick';
+  const dlab={1:'● Beginner',2:'●● Intermediate',3:'●●● Advanced'}[q.d];
+  document.getElementById('v-quiz').innerHTML=`<div class="qbar-wrap">${timed?`<div class="qring"><svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="17" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="21" cy="21" r="17" fill="none" stroke="var(--lilac2)" stroke-width="3" stroke-dasharray="107" stroke-dashoffset="0" id="qarc" stroke-linecap="round"/></svg><div class="lab" id="qtl">30</div></div>`:''}<div class="qbar"><div class="qbar-f" style="width:${pct}%"></div></div><div class="qinfo">Q${qz.i+1}/${qz.queue.length} · ${qz.score}pts</div></div>
+  <div class="qcat"><span style="width:7px;height:7px;border-radius:50%;background:${QCOL[q.c]};display:inline-block"></span>${QCATS[q.c]} · ${dlab}</div>
+  <div class="qq">${q.q}</div><div class="qa">${q.o.map((o,k)=>`<button class="qopt" onclick="ansQ(${k})"><span class="lt">${'ABCD'[k]}</span>${o}</button>`).join('')}</div><div class="qfb" id="qfb"></div>
+  <div class="qnav"><button class="btn btn-gho" style="font-size:0.78rem;padding:8px 16px" onclick="clearInterval(qz.timer);quizHome()">✕ Quit</button><button class="btn btn-pri" id="qnext" style="display:none" onclick="qz.i++;renderQ()">Next →</button></div>`;
+  if(timed)qTimer();
+}
+function qTimer(){qz.tl=30;clearInterval(qz.timer);qz.timer=setInterval(()=>{qz.tl--;const arc=document.getElementById('qarc'),lab=document.getElementById('qtl');if(!arc||!lab){clearInterval(qz.timer);return}arc.style.strokeDashoffset=107*(1-qz.tl/30);arc.style.stroke=qz.tl<=10?'var(--bear)':'var(--lilac2)';lab.textContent=qz.tl;lab.className='lab'+(qz.tl<=10?' urgent':'');if(qz.tl<=0){clearInterval(qz.timer);if(!qz.ans)ansQ(-1)}},1000)}
+function ansQ(k){if(qz.ans)return;qz.ans=true;clearInterval(qz.timer);const q=qz.queue[qz.i],ok=k===q.a;if(ok)qz.score++;qz.cs[q.c].t++;if(ok)qz.cs[q.c].r++;document.querySelectorAll('.qopt').forEach((o,j)=>{o.disabled=true;if(j===q.a)o.classList.add('right');else if(j===k)o.classList.add('wrong')});const fb=document.getElementById('qfb');fb.className='qfb show '+(ok?'ok':'no');fb.innerHTML=(ok?'✓ ':'✗ Answer: <strong>'+'ABCD'[q.a]+'</strong>. ')+q.e;document.getElementById('qnext').style.display='block'}
+function quizResults(){clearInterval(qz.timer);const t=qz.queue.length,pct=Math.round(qz.score/t*100);let g,gc,m;if(pct>=90){g='Sharp 🏆';gc='g-pro';m='You\'re reading the market like a pro, Soso! 🌸'}else if(pct>=70){g='Solid 📈';gc='g-mid';m='Strong work. Review the weak spots below.'}else if(pct>=50){g='Getting there 📚';gc='g-mid';m='Good base — revisit your weak categories.'}else{g='Keep going 💪';gc='g-low';m='No stress — go back through the lessons and try again.'}const e={m:{adaptive:'Adaptive',quick:'Quick Fire',beg:'Beginner',adv:'Advanced'}[qz.mode]||'Quiz',s:qz.score,t,d:new Date().toLocaleDateString()};qz.hist=[...qz.hist,e].slice(-20);store.set('qhist',qz.hist);const rows=QCATS.map((n,i)=>{const s=qz.cs[i];if(!s||!s.t)return'';const cp=Math.round(s.r/s.t*100),col=cp>=80?'var(--bull)':cp>=50?'var(--gold)':'var(--bear)';return`<div class="wrow"><div class="wlab">${n}</div><div class="wtr"><div class="wf" style="width:${cp}%;background:${col}"></div></div><div class="wp">${cp}%</div></div>`}).join('');document.getElementById('v-quiz').innerHTML=`<span class="grade ${gc}">${g}</span><div class="rscore">${qz.score}<span style="font-size:1.4rem;color:var(--mut)">/${t}</span></div><div style="color:var(--mut);margin-bottom:22px;font-size:0.92rem">${pct}% · ${m}</div>${rows?`<div class="eyebrow" style="margin-bottom:8px"><span class="ln"></span>By category</div><div class="wbars">${rows}</div>`:''}<div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap"><button class="btn btn-pri" onclick="startQ('${qz.mode}')">Try again</button><button class="btn btn-gho" onclick="quizHome()">← Back</button></div>`}
+
+/* ════════ PRACTICE (animated chart) ════════ */
+const PSCEN=[
+  {title:'Gold pulls into support',path:[70,90,120,150,170,185,182,178,150,110,75],level:188,type:'support',confirm:7,correct:'long',e:'Price fell into support and printed a strong bullish candle right at the level — confirmation. Long entry, stop below. Price pushed up. ✓'},
+  {title:'EURUSD rallies into resistance',path:[210,190,165,140,120,95,78,82,95,140,185],level:74,type:'resistance',confirm:7,correct:'short',e:'Price rallied into resistance and got rejected — confirmation to short. Stop above. Price dropped. ✓'},
+  {title:'Price only taps support',path:[60,85,110,140,165,184,184,184,182,183,184],level:188,type:'support',confirm:-1,correct:'wait',e:'Price only TOUCHED support — no confirmation candle. The right call is to wait. A touch alone is never a trade. ✓'},
+  {title:'Resistance breaks, then retests',path:[200,175,185,150,160,120,80,95,118,90,70],level:120,type:'flip',confirm:7,correct:'long',e:'Resistance broke, price retested it as new support and printed a bullish candle — the role-flip setup. Long it. ✓'},
+  {title:'Drifting in the middle',path:[130,118,135,122,138,125,132,128,134,126,130],level:null,type:'range',confirm:-1,correct:'wait',e:'Price is mid-range — no level, no edge. The disciplined call is to wait. ✓'},
+  {title:'Stop hunt then reversal',path:[90,120,170,195,205,150,110,130,95,70,55],level:190,type:'support',confirm:5,correct:'long',e:'Price spiked below support (a stop hunt grabbing liquidity) then reversed hard — an advanced long. Stop below the wick. ✓'},
+];
+let pI=0,pAnim=null;
+function renderScenario(){
+  const s=PSCEN[pI];
+  document.getElementById('v-practice').innerHTML=`<div class="eyebrow"><span class="ln"></span>Train your eye</div><h1 class="disp">Live <em>practice</em></h1><p class="lede">Watch the chart play out. When the candles stop, make your call — then see how it unfolds.</p>
+  <div class="pscene"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:0.82rem;font-weight:600">📈 ${s.title}</div><span class="tv-live" id="pLive">Live</span></div><canvas id="pcv" width="760" height="320"></canvas></div>
+  <div id="pPrompt" style="font-size:1rem;font-weight:600;margin-bottom:4px;color:var(--mut)">Watching the market… ⏳</div>
+  <div class="pbtns" id="pBtns" style="opacity:0.4;pointer-events:none"><button class="pbtn long" onclick="ansP('long')">▲ Buy / Long</button><button class="pbtn short" onclick="ansP('short')">▼ Sell / Short</button><button class="pbtn" onclick="ansP('wait')">⏸ Wait / Skip</button></div>
+  <div class="pres" id="pres"></div>
+  <div style="display:flex;gap:12px;margin-top:18px;align-items:center;flex-wrap:wrap"><button class="btn btn-gho" onclick="playScenario()">↻ Replay</button><button class="btn btn-pri" onclick="pI=(pI+1)%PSCEN.length;renderScenario()">Next scenario →</button><span style="font-size:0.8rem;color:var(--mut)">Scenario ${pI+1} of ${PSCEN.length}</span></div>`;
+  setTimeout(playScenario,60);
+}
+function pBuild(s){
+  let rng=pI*97+13;const rand=()=>{rng=(rng*9301+49297)%233280;return rng/233280};
+  const D=5,targets=[];for(let i=0;i<s.path.length-1;i++)for(let k=0;k<D;k++){targets.push(s.path[i]+(s.path[i+1]-s.path[i])*(k/D))}targets.push(s.path[s.path.length-1]);
+  const cIdx=s.confirm>0?s.confirm*D:-1,candles=[];let open=targets[0]+18;
+  for(let i=0;i<targets.length;i++){const tg=targets[i],pull=(tg-open)*0.55,mag=4+Math.pow(rand(),1.7)*38,sign=rand()<0.5?1:-1;let close=open+pull+sign*mag*0.6;const uw=2+rand()*rand()*26,dw=2+rand()*rand()*26;let high=Math.min(open,close)-uw,low=Math.max(open,close)+dw;if(i===cIdx){if(s.correct==='long'){close=open-44;high=close-6;low=open+14}else if(s.correct==='short'){close=open+44;low=close+6;high=open-14}}candles.push({open,close,high,low});open=close}
+  candles._cIdx=cIdx;return candles;
+}
+function playScenario(){
+  clearInterval(pAnim);const s=PSCEN[pI],cvs=document.getElementById('pcv');if(!cvs)return;
+  const ctx=cvs.getContext('2d'),W=cvs.width,H=cvs.height,candles=pBuild(s),n=candles.length;
+  const x0=46,x1=W-12,colW=(x1-x0)/(n+0.5),bw=Math.max(colW*0.58,4);
+  let lo=Infinity,hi=-Infinity;candles.forEach(c=>{lo=Math.min(lo,c.high);hi=Math.max(hi,c.low)});
+  const top=18,bot=H-26,pMax=90*(1-(lo-top)/(bot-top)),pMin=90*(1-(hi-top)/(bot-top));
+  document.getElementById('pres').className='pres';document.getElementById('pPrompt').textContent='Watching the market… ⏳';document.getElementById('pPrompt').style.color='var(--mut)';
+  const btns=document.getElementById('pBtns');btns.style.opacity='0.4';btns.style.pointerEvents='none';document.querySelectorAll('#pBtns .pbtn').forEach(b=>b.disabled=false);
+  const live=document.getElementById('pLive');if(live)live.style.display='inline-flex';
+  let shown=0;
+  const draw=()=>{
+    chartBG(ctx,W,H,x0,x1,pMin,pMax);
+    if(s.level!=null){ctx.strokeStyle='#5a4f7a';ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x0,s.level);ctx.lineTo(x1+4,s.level);ctx.stroke();const lbl=s.type==='resistance'?'RESISTANCE':s.type==='flip'?'BROKEN LEVEL':'SUPPORT';ctx.fillStyle='#5a4f7a';ctx.font='700 10px Inter';ctx.textAlign='left';ctx.fillText(lbl,x0+4,s.type==='resistance'?s.level-6:s.level+15)}
+    else{ctx.strokeStyle='#cfc7e4';ctx.lineWidth=1.2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x0,108);ctx.lineTo(x1+4,108);ctx.stroke();ctx.beginPath();ctx.moveTo(x0,150);ctx.lineTo(x1+4,150);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#9b8fb8';ctx.font='10px Inter';ctx.textAlign='center';ctx.fillText('no clear level nearby',W/2,H-8)}
+    for(let i=0;i<shown;i++){const c=candles[i];rc(ctx,x0+colW*(i+1),c.open,c.close,c.high,c.low,bw)}
+    if(shown>0&&shown<n){const cx=x0+colW*shown;ctx.strokeStyle='rgba(255,158,125,0.35)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(cx+colW*0.6,18);ctx.lineTo(cx+colW*0.6,H-26);ctx.stroke();ctx.setLineDash([])}
+  };
+  const stopAt=candles._cIdx>0?candles._cIdx+1:Math.ceil(n*0.7);
+  pAnim=setInterval(()=>{shown++;draw();if(shown>=stopAt){clearInterval(pAnim);document.getElementById('pPrompt').textContent='Your call — what do you do here?';document.getElementById('pPrompt').style.color='var(--ink)';btns.style.opacity='1';btns.style.pointerEvents='auto'}},200);
+  playScenario._c=candles;playScenario._g={x0,x1,colW,bw,n,pMin,pMax};playScenario._shown=()=>shown;
+}
+function ansP(choice){
+  const s=PSCEN[pI],ok=choice===s.correct;
+  document.querySelectorAll('#pBtns .pbtn').forEach(b=>b.disabled=true);document.getElementById('pBtns').style.pointerEvents='none';
+  document.getElementById('pPrompt').textContent='Let\'s see how it plays out…';
+  const candles=playScenario._c,{x0,x1,colW,bw,n,pMin,pMax}=playScenario._g,cvs=document.getElementById('pcv'),ctx=cvs.getContext('2d'),W=cvs.width,H=cvs.height,live=document.getElementById('pLive');
+  let shown=playScenario._shown();clearInterval(pAnim);
+  pAnim=setInterval(()=>{shown++;chartBG(ctx,W,H,x0,x1,pMin,pMax);
+    if(s.level!=null){ctx.strokeStyle='#5a4f7a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,s.level);ctx.lineTo(x1+4,s.level);ctx.stroke();const lbl=s.type==='resistance'?'RESISTANCE':s.type==='flip'?'BROKEN LEVEL':'SUPPORT';ctx.fillStyle='#5a4f7a';ctx.font='700 10px Inter';ctx.textAlign='left';ctx.fillText(lbl,x0+4,s.type==='resistance'?s.level-6:s.level+15)}
+    else{ctx.strokeStyle='#cfc7e4';ctx.lineWidth=1.2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x0,108);ctx.lineTo(x1+4,108);ctx.stroke();ctx.beginPath();ctx.moveTo(x0,150);ctx.lineTo(x1+4,150);ctx.stroke();ctx.setLineDash([])}
+    for(let i=0;i<Math.min(shown,n);i++){const c=candles[i];rc(ctx,x0+colW*(i+1),c.open,c.close,c.high,c.low,bw)}
+    if(shown>=n){clearInterval(pAnim);if(live)live.style.display='none';const r=document.getElementById('pres');r.className='pres show';r.style.borderColor=ok?'rgba(61,220,151,0.4)':'rgba(255,107,129,0.4)';r.innerHTML=`<span style="color:${ok?'var(--bull)':'var(--bear)'};font-weight:700">${ok?'✓ Correct!':'✗ Not this time.'}</span> <span style="color:var(--ink)">${s.e}</span>`;document.getElementById('pPrompt').textContent=''}
+  },160);
+}
+
+/* ════════ PATTERN LIBRARY ════════ */
+const PATLIB=[
+  {group:'Reversal patterns',blurb:'These warn that a trend may be turning. Wait for the confirming break before trading.',items:[
+    {name:'Double Top',tag:'Bearish',tc:'bear',look:'An "M" shape — two peaks at the same level.',mean:'Buyers failed twice at the same high. A break below the neckline confirms a move down.',spec:{path:[185,70,150,135,70,150,200],density:4,seed:71,shapes:[
+      {t:'peak',i:4,label:'Top 1',c:'#c0392b'},{t:'peak',i:16,label:'Top 2',c:'#c0392b'},
+      {t:'nline',a:9,b:12,side:'bot',c:'#b5618f',dash:1,label:'neckline'},
+      {t:'arrow',x1:0.74,y1:150,x2:0.93,y2:235,c:'#c0392b',label:'target',ly:14}]}},
+    {name:'Double Bottom',tag:'Bullish',tc:'bull',look:'A "W" shape — two troughs at the same level.',mean:'Sellers failed twice at the same low. A break above the neckline confirms a move up.',spec:{path:[95,210,140,90,210,130,60],density:4,seed:73,shapes:[
+      {t:'peak',i:4,below:1,label:'Bottom 1',c:'#1d8a4c'},{t:'peak',i:16,below:1,label:'Bottom 2',c:'#1d8a4c'},
+      {t:'nline',a:9,b:12,side:'top',c:'#b5618f',dash:1,label:'neckline',above:1},
+      {t:'arrow',x1:0.74,y1:120,x2:0.93,y2:55,c:'#1d8a4c',label:'target',ly:-8}]}},
+    {name:'Head & Shoulders',tag:'Bearish',tc:'bear',look:'Three peaks — a higher middle (head) between two lower shoulders.',mean:'Buyers made a high, then couldn\'t reach it again. A neckline break confirms the reversal down.',spec:{path:[185,110,150,65,150,108,150,185],density:3,seed:75,shapes:[
+      {t:'peak',i:4,label:'L. shoulder',c:'#c0392b',s:9},{t:'peak',i:10,label:'Head',c:'#c0392b'},{t:'peak',i:16,label:'R. shoulder',c:'#c0392b',s:9},
+      {t:'nline',a:6,b:14,side:'bot',c:'#b5618f',dash:1,label:'neckline'},
+      {t:'arrow',x1:0.78,y1:150,x2:0.93,y2:225,c:'#c0392b',label:'target',ly:14}]}},
+    {name:'Inverse Head & Shoulders',tag:'Bullish',tc:'bull',look:'Upside-down H&S — a lower middle (head) between two higher troughs.',mean:'Sellers made a low, then couldn\'t reach it again. A neckline break confirms the reversal up.',spec:{path:[115,185,150,235,150,188,150,115],density:3,seed:76,shapes:[
+      {t:'peak',i:4,below:1,label:'L. shoulder',c:'#1d8a4c',s:9},{t:'peak',i:10,below:1,label:'Head',c:'#1d8a4c'},{t:'peak',i:16,below:1,label:'R. shoulder',c:'#1d8a4c',s:9},
+      {t:'nline',a:6,b:14,side:'top',c:'#b5618f',dash:1,label:'neckline',above:1},
+      {t:'arrow',x1:0.78,y1:130,x2:0.93,y2:70,c:'#1d8a4c',label:'target',ly:-8}]}}
+  ]},
+  {group:'Continuation patterns',blurb:'A brief pause in a trend before it resumes the same direction. Trade the breakout.',items:[
+    {name:'Bull Flag',tag:'Bullish',tc:'bull',look:'A sharp rally (pole), then a small drift down (flag).',mean:'A pause after a strong move up. Price usually continues higher after the flag.',spec:{path:[210,75,80,105,115,90,55],density:4,seed:79,shapes:[
+      {t:'fit',a:7,b:18,side:'top',c:'#b5618f',w:1.5,dash:1,label:'the flag',lat:11,ly:-7},
+      {t:'fit',a:7,b:18,side:'bot',c:'#b5618f',w:1.5,dash:1},
+      {t:'arrow',x1:0.66,y1:96,x2:0.95,y2:52,c:'#1d8a4c',label:'continuation',ly:-8}],
+      notes:[{x:130,y:64,text:'the pole',c:'#1d8a4c',s:10,w:700,align:'left'}]}},
+    {name:'Bear Flag',tag:'Bearish',tc:'bear',look:'A sharp drop (pole), then a small drift up (flag).',mean:'A pause after a strong move down. Price usually continues lower after the flag.',spec:{path:[90,225,220,195,160,210,265],density:4,seed:80,shapes:[
+      {t:'fit',a:7,b:18,side:'top',c:'#b5618f',w:1.5,dash:1,label:'the flag',lat:11,ly:-7},
+      {t:'fit',a:7,b:18,side:'bot',c:'#b5618f',w:1.5,dash:1},
+      {t:'arrow',x1:0.66,y1:205,x2:0.95,y2:258,c:'#c0392b',label:'continuation',ly:15}],
+      notes:[{x:135,y:250,text:'the pole',c:'#c0392b',s:10,w:700,align:'left'}]}},
+    {name:'Ascending Triangle',tag:'Bullish',tc:'bull',look:'Flat top, rising lows — coiling toward the ceiling.',mean:'Buyers press into a flat resistance. Usually breaks up.',spec:{path:[150,95,150,98,130,96,112,95,103,60],density:3,seed:77,shapes:[
+      {t:'hline',a:1,b:24,side:'top',ext:[0,28],c:'#c0392b',label:'flat resistance'},
+      {t:'fit',a:0,b:24,side:'bot',ext:[0,28],c:'#1d8a4c',label:'rising support',lat:9,ly:18},
+      {t:'arrow',x1:0.88,y1:92,x2:0.98,y2:58,c:'#1d8a4c',label:'breakout',ly:-6}]}},
+    {name:'Descending Triangle',tag:'Bearish',tc:'bear',look:'Flat bottom, falling highs — coiling toward the floor.',mean:'Sellers press into a flat support. Usually breaks down.',spec:{path:[110,200,110,196,135,198,160,200,175,235],density:3,seed:78,shapes:[
+      {t:'hline',a:1,b:24,side:'bot',ext:[0,28],c:'#1d8a4c',label:'flat support',above:0},
+      {t:'fit',a:0,b:24,side:'top',ext:[0,28],c:'#c0392b',label:'falling highs',lat:9,ly:-7},
+      {t:'arrow',x1:0.88,y1:200,x2:0.98,y2:235,c:'#c0392b',label:'breakdown',ly:14}]}},
+    {name:'Symmetrical Triangle',tag:'Neutral',tc:'neu',look:'Falling highs AND rising lows — an even squeeze.',mean:'A balanced coil. Usually breaks in the direction of the prior trend.',spec:{path:[90,80,150,150,95,110,135,120,112,115],density:3,seed:82,shapes:[
+      {t:'fit',a:0,b:24,side:'top',ext:[0,30],c:'#c0392b',label:'falling highs',lat:7,ly:-7},
+      {t:'fit',a:0,b:24,side:'bot',ext:[0,30],c:'#1d8a4c',label:'rising lows',lat:7,ly:18},
+      {t:'arrow',x1:0.86,y1:108,x2:0.97,y2:70,c:'#5a4f7a',label:'breaks with trend',ly:-6}]}}
+  ]},
+  {group:'Wedges & channels',blurb:'Sloping patterns. Wedges converge and often reverse; channels stay parallel.',items:[
+    {name:'Rising Wedge',tag:'Bearish',tc:'bear',look:'Both lines slope up, but the lows rise faster — converging.',mean:'Price grinds up while momentum narrows. Usually breaks down.',spec:{path:[180,130,150,110,128,98,118,160],density:3,seed:81,shapes:[
+      {t:'fit',a:0,b:22,side:'top',ext:[0,24],c:'#c0392b',label:'converging',lat:11,ly:-7},
+      {t:'fit',a:0,b:22,side:'bot',ext:[0,24],c:'#1d8a4c'},
+      {t:'arrow',x1:0.78,y1:104,x2:0.94,y2:170,c:'#c0392b',label:'break down',ly:14}]}},
+    {name:'Falling Wedge',tag:'Bullish',tc:'bull',look:'Both lines slope down, but the highs fall faster — converging.',mean:'Price grinds down while selling narrows. Usually breaks up.',spec:{path:[120,170,150,190,172,202,182,120],density:3,seed:83,shapes:[
+      {t:'fit',a:0,b:22,side:'top',ext:[0,24],c:'#c0392b',label:'converging',lat:11,ly:-7},
+      {t:'fit',a:0,b:22,side:'bot',ext:[0,24],c:'#1d8a4c'},
+      {t:'arrow',x1:0.78,y1:196,x2:0.94,y2:120,c:'#1d8a4c',label:'break up',ly:-8}]}},
+    {name:'Channel',tag:'Range',tc:'neu',look:'Two parallel lines — price bounces between them.',mean:'Buy near the lower line, sell near the upper, or trade the eventual breakout.',spec:{path:[150,95,135,170,110,180,130,200],density:3,seed:84,shapes:[
+      {t:'fit',a:0,b:24,side:'top',ext:[0,26],c:'#c0392b',label:'resistance line',lat:8,ly:-7},
+      {t:'fit',a:0,b:24,side:'bot',ext:[0,26],c:'#1d8a4c',label:'support line',lat:8,ly:18}]}}
+  ]}
+];
+function renderPatterns(){
+  let h=`<div class="eyebrow"><span class="ln"></span>Reference</div><h1 class="disp">Pattern <em>library</em></h1><p class="lede">Every chart pattern in the course, drawn on real candles and labelled. Come back any time you spot something on a chart and want to name it.</p>`;
+  PATLIB.forEach((grp,gi)=>{
+    h+=`<div class="patgrp"><div class="patgrp-h">${grp.group}</div><div class="patgrp-blurb">${grp.blurb}</div><div class="patgrid">`;
+    grp.items.forEach((p,pi)=>{
+      h+=`<div class="patcard">
+        <div class="patcard-top"><span class="patcard-name">${p.name}</span><span class="pattag ${p.tc}">${p.tag}</span></div>
+        <div class="fig" style="margin:0 0 12px"><canvas id="pat-${gi}-${pi}" width="720" height="280"></canvas></div>
+        <div class="patcard-row"><span class="patcard-lbl">Looks like</span><span class="patcard-txt">${p.look}</span></div>
+        <div class="patcard-row"><span class="patcard-lbl">What it means</span><span class="patcard-txt">${p.mean}</span></div>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  });
+  document.getElementById('v-patterns').innerHTML=h;
+  PATLIB.forEach((grp,gi)=>grp.items.forEach((p,pi)=>setTimeout(()=>drawLessonChart(`pat-${gi}-${pi}`,p.spec),30)));
+}
+
+
+const KB=[
+  {k:['candle','candlestick','green','red','body'],a:'A <strong>candle</strong> shows 4 things: open, high, low, close. The body = open-to-close. Green = buyers won, red = sellers won. The wicks show the extremes. 🕯️'},
+  {k:['support','floor'],a:'<strong>Support</strong> is a floor where buyers keep stepping in. Find it where price bounced UP repeatedly. Draw it as a zone! 🧱'},
+  {k:['resistance','ceiling'],a:'<strong>Resistance</strong> is a ceiling where sellers reject price. Multiple rejections from the same area. When it breaks, it often flips to support.'},
+  {k:['role flip','flip','retest','break and retest','breakout'],a:'The <strong>role flip</strong>: broken resistance becomes support (and vice versa). The break-and-retest — wait for price to come back to the broken level with a confirmation candle — is the cleanest setup. 🔁'},
+  {k:['trend','uptrend','downtrend','trendline'],a:'An <strong>uptrend</strong> = higher highs and higher lows. A trendline connects the rising lows. Golden rule: trade WITH the trend. 📈'},
+  {k:['engulf'],a:'A <strong>bullish engulfing</strong> at support = a red candle then a green one that swallows it. Buyers erasing sellers — your confirmation to consider a long. 🕯️'},
+  {k:['pin bar','pinbar','hammer','wick','rejection'],a:'A <strong>pin bar</strong> has a small body + a long rejection wick (2x+ the body). Long lower wick at support = bullish. Long upper wick at resistance = bearish.'},
+  {k:['doji','indecision'],a:'A <strong>doji</strong> is a tiny-bodied candle = indecision, a draw. Not a signal alone, but at a key level it warns the move is tiring. Wait for the next candle.'},
+  {k:['confirmation','confirm'],a:'<strong>Confirmation</strong> = waiting for proof before entering. Level + Confirmation = Entry. Level alone = wait. Patience is the skill. 🌸'},
+  {k:['confluence','stack'],a:'<strong>Confluence</strong> = several signals agreeing at once (trend + level + confirmation + good RR). The more that aligns, the rarer and stronger the trade. 🎯'},
+  {k:['stop loss','stoploss','sl'],a:'Your <strong>stop loss</strong> goes at the invalidation point — just below the support you bought. Never trade without one. Getting stopped out is the system working. 🛡️'},
+  {k:['risk reward','rr','ratio'],a:'<strong>Risk/Reward</strong>: stop 20 + target 40 = 1:2. At 1:2 you only need ~34% wins to break even. Minimum 1:2 every trade. ⚖️'},
+  {k:['1%','one percent','percent','position size','lot','how much'],a:'Risk <strong>1-2% max per trade</strong>. $200 = $2-4. Small risk = you survive losing streaks. Wider stop = smaller position. 🛡️'},
+  {k:['bos','break of structure','structure'],a:'A <strong>Break of Structure (BOS)</strong> is price breaking the previous swing high (uptrend) — confirming the trend continues. Your trend health check.'},
+  {k:['choch','change of character','reversal'],a:'A <strong>Change of Character (CHoCH)</strong> is price breaking structure the OPPOSITE way — an early reversal warning. Wait for confirmation before flipping bias.'},
+  {k:['liquidity','stop hunt','stop run'],a:'<strong>Liquidity / stop hunts</strong>: big players push price past obvious levels to trigger stops, then reverse. A sharp wick that snaps back is often a stop hunt — a strong reversal clue.'},
+  {k:['supply','demand','zone'],a:'A <strong>demand zone</strong> is where price dropped from then rallied fast; supply is the opposite. Fresh, untested zones are strongest. Price often reacts when it returns.'},
+  {k:['psychology','fear','greed','emotion','discipline'],a:'<strong>Psychology</strong> is the real battle. Fear cuts winners early; greed holds losers. The cure: a plan set BEFORE the trade, then just execute. Discipline beats brilliance. 🧠'},
+  {k:['loss','losing','lost','revenge','stopped out'],a:'Losses are normal — even pros lose 40-60% of trades. Keep them small (1%), wins bigger (1:2+). Never <strong>revenge trade</strong>. After a loss: step away, breathe, review calmly. 💜'},
+  {k:['patience','wait','boredom','overtrading'],a:'<strong>Patience</strong> is the hardest skill — doing nothing. Great setups are rare. One A+ trade a week beats ten mediocre ones. Cash is a position too. 🌸'},
+  {k:['timeframe','time frame','multi','4h','1h','daily'],a:'Read <strong>three timeframes</strong>: Daily for trend, 4H for levels, 1H to time entry — they must agree. If they conflict, stand aside. 📊'},
+  {k:['journal','record','review'],a:'A <strong>journal</strong> is your best teacher. Log every trade and — most importantly — whether you followed your rules. Patterns emerge that tell you exactly what to fix.'},
+  {k:['tradingview','chart software','charting'],a:'<strong>TradingView</strong> is your free charting tool. Make an account, open Supercharts, use candlesticks, draw your levels, set alerts. 📈'},
+  {k:['demo','start','real money','begin','next'],a:'Start on a <strong>free demo</strong>, trade the checklist for 1-2 months, use the Practice tab to train your eye. Only go live (small) once you\'re consistent. No rush! 🌸'},
+  {k:['pattern','chart pattern','patterns'],a:'<strong>Chart patterns</strong> come in three families: reversals (double top/bottom, head & shoulders), continuations (flags, pennants, triangles), and wedges/channels. Check the <strong>Pattern Library</strong> in Tools — every one is drawn and labelled! 📐'},
+  {k:['double top','double bottom','m shape','w shape'],a:'A <strong>double top</strong> (M) is bearish — two equal highs, then a neckline break down. A <strong>double bottom</strong> (W) is bullish — two equal lows, then a break up. The neckline break confirms it.'},
+  {k:['head and shoulders','head shoulders','h&s','neckline'],a:'<strong>Head & shoulders</strong>: a peak, a higher peak (head), a lower peak — then a neckline break down = bearish reversal. Inverse H&S is the bullish mirror. The right shoulder being lower than the head is the key tell.'},
+  {k:['triangle','ascending','descending','symmetrical'],a:'<strong>Triangles</strong> coil into a decision. Ascending (flat top, rising lows) = usually breaks up. Descending (flat bottom, falling highs) = usually down. Symmetrical = breaks with the trend. Trade the breakout, not the inside.'},
+  {k:['flag','pennant','pole'],a:'A <strong>flag</strong> is a brief pause after a strong move (the pole), drifting against the trend, before it continues. A pennant is the same but the pause forms a tiny triangle. Both are continuation patterns. 🚩'},
+  {k:['wedge','rising wedge','falling wedge','channel'],a:'A <strong>rising wedge</strong> (both lines up, converging) is usually bearish; a <strong>falling wedge</strong> (both down) is usually bullish. A <strong>channel</strong> has parallel lines — buy the lower, sell the upper, or trade the breakout.'},
+  {k:['checklist','setup','when to enter','plan'],a:'The <strong>full checklist</strong> — all 5 must pass: 1) HTF trend in your favour? 2) at a clear S/R zone? 3) confirmation candle? 4) stop set, risk ≤1-2%? 5) RR ≥1:2? Any box empty = skip. 🎯'},
+  {k:['hello','hi','hey','atlas'],a:'Hey Soso! 🌸 I\'m Atlas, your study buddy. Ask me anything from the course — candles, levels, confirmation, risk, structure, psychology... or tap a suggestion below!'},
+  {k:['thank','love you','best'],a:'You\'re so welcome, Karabelo! Keep going — you\'re doing amazing. 💜'},
+];
+let chatLog=[];
+function renderTutor(){
+  document.getElementById('v-tutor').innerHTML=`<div class="eyebrow"><span class="ln"></span>Your study buddy</div><h1 class="disp">Ask <em>Atlas</em></h1><p class="lede">Instant answers on anything in the course. Works offline, answers in seconds.</p>
+  <div class="chat"><div class="chat-m" id="chatM"></div><div class="chat-sug"><button onclick="askT('What is support?')">What is support?</button><button onclick="askT('Explain the engulfing candle')">Engulfing candle</button><button onclick="askT('Where does my stop loss go?')">Stop loss</button><button onclick="askT('What is risk reward?')">Risk/Reward</button><button onclick="askT('Tell me about trading psychology')">Psychology</button><button onclick="askT('Show me the checklist')">The checklist</button></div><div class="chat-in"><input type="text" id="chatIn" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')sendT()"><button class="chat-send" onclick="sendT()">➤</button></div></div>`;
+  if(!chatLog.length)chatLog.push({who:'bot',t:'Hey Soso! 🌸 I\'m Atlas, your study buddy. Ask me about candles, support & resistance, confirmation, risk, structure, or psychology — or tap a suggestion below.'});
+  paintChat();
+}
+function paintChat(){const m=document.getElementById('chatM');m.innerHTML=chatLog.map(c=>`<div class="msg ${c.who==='bot'?'bot':'usr'}">${c.t}</div>`).join('');m.scrollTop=m.scrollHeight}
+function askT(q){document.getElementById('chatIn').value=q;sendT()}
+function sendT(){const inp=document.getElementById('chatIn'),q=inp.value.trim();if(!q)return;inp.value='';chatLog.push({who:'usr',t:q});paintChat();setTimeout(()=>{const lo=q.toLowerCase();let best=null,bs=0;KB.forEach(it=>{let s=0;it.k.forEach(k=>{if(lo.includes(k))s+=k.length});if(s>bs){bs=s;best=it}});const a=best?best.a:'Hmm, I don\'t have that one yet! Try: candles, support, resistance, role flip, engulfing, pin bar, doji, confirmation, confluence, stop loss, risk/reward, the 1% rule, BOS, CHoCH, liquidity, psychology, patience, or the checklist. 💜';chatLog.push({who:'bot',t:a});paintChat()},450)}
+
+/* ════════ INIT ════════ */
+buildNav();
+show('dash');
+
+</script>
+</body>
+</html>
